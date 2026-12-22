@@ -1,0 +1,7 @@
+# Publish only the website, not the app code that shares this branch.
+exclude:
+  - apps
+  - docs
+  - infra
+  - Dockerfile
+  - README.md
