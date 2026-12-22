@@ -1,75 +1,276 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PrayerHubApp: Pray together, wherever you are</title>
-<meta name="description" content="A Christian prayer community for sharing prayer requests, praying in live audio rooms, and reading Scripture together. Coming soon to Google Play.">
-<link rel="canonical" href="https://prayerhub.io/">
-<meta property="og:title" content="PrayerHubApp: Pray together, wherever you are">
-<meta property="og:description" content="A Christian prayer community for sharing prayer requests, praying in live audio rooms, and reading Scripture together. Coming soon to Google Play.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://prayerhub.io/">
-<meta property="og:image" content="https://prayerhub.io/assets/logo.png">
-<meta name="theme-color" content="#071827">
-<link rel="icon" href="/assets/favicon.png">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/site.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#12233b" />
+  <meta name="description" content="PrayerHub is a thoughtful space to pray, find community, and grow in faith—one quiet moment at a time." />
+  <title>PrayerHub — A little more faith, every day.</title>
+  <link rel="canonical" href="https://prayerhub.io/" />
+  <meta property="og:title" content="PrayerHub: A little more faith, every day." />
+  <meta property="og:description" content="A thoughtful space to pray, find community, and grow in faith." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://prayerhub.io/" />
+  <meta property="og:image" content="https://prayerhub.io/assets/logo.png" />
+  <link rel="icon" href="/assets/favicon.png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <style>
+    @font-face {font-family:Manrope;src:url(/assets/manrope-latin-wght-normal.woff2) format('woff2');font-weight:200 800;font-display:swap}
+    @font-face {font-family:Newsreader;src:url(/assets/newsreader-latin-opsz-normal.woff2) format('woff2');font-weight:200 800;font-display:swap}
+    @font-face {font-family:Newsreader;src:url(/assets/newsreader-latin-opsz-italic.woff2) format('woff2');font-weight:200 800;font-style:italic;font-display:swap}
+    :root { --navy:#13243e; --navy-deep:#0e1d32; --ink:#202d3d; --muted:#6c7885; --cream:#fbfaf7; --sand:#f1eee7; --pale:#f5f5f1; --lavender:#f0eef7; --gold:#b58f59; --line:#e7e8e8; --font:'Manrope','Inter',sans-serif; --serif:'Newsreader',Georgia,serif; }
+    * {box-sizing:border-box}
+    html {scroll-behavior:smooth}
+    body {margin:0;background:var(--cream);font:400 15px/1.68 var(--font);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    a {text-decoration:none;color:inherit}
+    button,input {font:inherit}
+    button {cursor:pointer}
+    button:focus-visible,a:focus-visible,input:focus-visible {outline:3px solid #bcaa84;outline-offset:4px}
+    svg {display:block}
+    .container {width:min(1216px,calc(100% - 80px));margin:0 auto}
+    .nav-shell {z-index:20;position:relative;background:rgba(251,250,247,.96);border-bottom:1px solid rgba(20,38,61,.07)}
+    .navbar {height:86px;display:flex;justify-content:space-between;align-items:center;gap:28px}
+    .logo {display:flex;align-items:center;gap:11px;font-weight:800;font-size:22px;letter-spacing:-1.25px;color:var(--navy);white-space:nowrap}
+    .brandmark {width:35px;height:35px;border-radius:12px;background:var(--navy);display:grid;place-items:center;box-shadow:0 5px 12px #13243e14;position:relative}
+    .brandmark:before,.brandmark:after {content:'';position:absolute;background:#f8f4e9;border-radius:4px}
+    .brandmark:before {width:3px;height:18px;top:8px;left:16px}
+    .brandmark:after {height:3px;width:16px;left:10px;top:14px}
+    .logo small {font-size:10px;letter-spacing:1.5px;margin:2px 0 0 3px;color:#b8a17c;vertical-align:top}
+    .navlinks {display:flex;gap:37px;align-items:center;margin-left:52px}
+    .navlinks a,.signin {font-size:12px;font-weight:700;letter-spacing:.02em;color:#526071;transition:color .2s}
+    .navlinks a:hover,.signin:hover {color:var(--navy)}
+    .nav-actions {display:flex;align-items:center;gap:27px}
+    .btn {display:inline-flex;align-items:center;justify-content:center;gap:13px;white-space:nowrap;border-radius:999px;font-weight:700;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s;border:1px solid transparent}
+    .btn:hover {transform:translateY(-2px)}
+    .btn-dark {background:var(--navy);color:#fff}
+    .btn-dark:hover {background:#234062;box-shadow:0 9px 28px #13243e20}
+    .btn-small {padding:12px 20px;font-size:12px}
+    .btn-large {padding:16px 23px;font-size:13px}
+    .btn-light {background:white;color:var(--navy);border-color:#e2e5e7}
+    .btn-light:hover {border-color:#bbc4cb}
+    .btn-outline {border-color:#4c5a6d;color:white;background:transparent}
+    .btn-outline:hover {background:#ffffff18}
+    .arrow-icon {width:16px;height:16px}
+    .menu-btn {display:none;border:0;background:none;padding:8px;color:var(--navy)}
+    .hero {position:relative;overflow:hidden;background:radial-gradient(ellipse 45% 48% at 76% 52%,rgba(225,226,218,.55),transparent 95%),var(--cream)}
+    .hero-grid {display:grid;grid-template-columns:1.04fr .96fr;min-height:650px;align-items:center;gap:45px;padding-top:47px;padding-bottom:67px}
+    .hero-copy {position:relative;z-index:2;padding-bottom:13px}
+    .eyebrow {display:flex;align-items:center;gap:10px;color:#8b785c;font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+    .eyebrow .dot {width:7px;height:7px;border:1.5px solid #b99361;border-radius:50%}
+    h1,h2,h3,p {margin-top:0}
+    h1 {font-weight:500;color:var(--navy);font-size:clamp(60px,5.7vw,89px);letter-spacing:-6.5px;line-height:1.075;margin:30px 0 24px;max-width:670px}
+    h1 .serif {font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-4.5px;color:#b2936e}
+    .hero-desc {max-width:450px;font-size:15.2px;line-height:1.95;color:#65727f;margin-bottom:33px}
+    .cta-row {display:flex;align-items:center;flex-wrap:wrap;gap:13px}
+    .hero-meta {display:flex;align-items:center;gap:15px;margin-top:44px;color:#84909b;font-size:11px}
+    .hero-meta .mini-line {height:1px;width:37px;background:#c6c8c5}
+    .hero-art {position:relative;min-height:553px;display:flex;justify-content:center;align-items:center}
+    .aura {position:absolute;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,#e6e7e0 0 43%,#eeede7 43% 60%,transparent 60%);opacity:.7;left:53%;top:46%;transform:translate(-50%,-50%)}
+    .arc {position:absolute;width:490px;height:490px;border-radius:50%;border:1px solid #d8d6ce;opacity:.7;left:52%;top:43%;transform:translate(-50%,-50%)}
+    .arc.arc2 {width:595px;height:595px;opacity:.36}
+    .phone {position:relative;z-index:2;width:290px;height:574px;border-radius:38px;background:#fff;border:6px solid #263144;box-shadow:0 28px 75px #14243f29,0 4px 7px #162c4220;overflow:hidden;transform:rotate(2.6deg);margin:8px 0 0 15px}
+    .phone-inner {height:100%;border-radius:31px;position:relative;overflow:hidden;background:#fcfbf9}
+    .phone-top {display:flex;align-items:center;justify-content:space-between;padding:13px 21px 11px;font-size:9px;letter-spacing:.01em;color:#28384b;font-weight:800}
+    .phone-camera {width:64px;height:16px;background:#263144;border-radius:9px;position:absolute;left:50%;top:1px;transform:translateX(-50%)}
+    .phone-status {display:flex;gap:3px;align-items:center}
+    .phone-status i {display:block;width:4px;height:7px;background:#263144;border-radius:1px}
+    .phone-status i:nth-child(2){height:9px}.phone-status i:nth-child(3){height:11px}
+    .app-content {padding:14px 18px 0}
+    .app-greeting {font-size:10px;color:#939ca3;margin-bottom:3px}
+    .app-heading {display:flex;justify-content:space-between;align-items:center;color:var(--navy);font-size:18px;font-weight:800;letter-spacing:-1.1px;margin:0 0 16px}
+    .avatar {display:grid;place-items:center;border-radius:50%;font-weight:800;color:#765c4b;background:#eee3d7;flex-shrink:0}
+    .avatar-sm {width:29px;height:29px;font-size:9px}
+    .scripture {position:relative;min-height:192px;background:#172b47;color:white;border-radius:18px;padding:22px 19px;overflow:hidden}
+    .scripture:before {content:'';position:absolute;border:1px solid #ffffff23;width:220px;height:220px;border-radius:50%;right:-104px;top:-79px}
+    .scripture:after {content:'';position:absolute;border:1px solid #ffffff1a;width:160px;height:160px;border-radius:50%;right:-65px;top:-50px}
+    .scripture-label {text-transform:uppercase;letter-spacing:.18em;font-size:8px;font-weight:800;color:#d1ba92;display:flex;gap:7px;align-items:center}
+    .scripture-label svg {width:13px;height:13px}
+    .scripture-quote {font-family:var(--serif);font-size:25px;line-height:1.18;letter-spacing:-.5px;font-weight:400;max-width:185px;margin:23px 0 17px}
+    .scripture-source {font-size:9px;color:#b8c7d4}
+    .app-section-head {display:flex;align-items:center;justify-content:space-between;margin-top:21px;margin-bottom:11px}
+    .app-section-head strong {font-size:11px;color:#26374c;letter-spacing:-.2px}
+    .app-section-head span {font-size:8px;color:#987d59;font-weight:700}
+    .prayer-card {background:#fff;border:1px solid #eeeef0;border-radius:15px;padding:13px;box-shadow:0 6px 22px #0f203208}
+    .requester {display:flex;align-items:center;gap:8px;font-size:10px;font-weight:800;color:#27374a}
+    .requester .avatar {width:27px;height:27px;background:#e7e7df;font-size:8px}
+    .requester small {font-weight:500;font-size:8px;color:#a5a5a5;margin-left:auto}
+    .request-text {font-size:9.2px;color:#65717d;line-height:1.65;margin:9px 0 11px}
+    .prayer-action {border:0;background:#f0f3f5;color:#2d4866;border-radius:30px;font-size:9px;font-weight:800;padding:7px 11px;display:inline-flex;gap:5px;align-items:center}
+    .prayer-action[aria-pressed="true"] {background:#e9eee5;color:#48714c}
+    .phone-tabs {position:absolute;bottom:0;left:0;right:0;height:51px;background:white;border-top:1px solid #eef0f2;display:flex;justify-content:space-around;align-items:center;padding:0 13px}
+    .tab {font-size:7px;display:flex;align-items:center;flex-direction:column;gap:2px;color:#a3abb5;font-weight:700}
+    .tab svg {width:16px;height:16px;stroke-width:1.7}
+    .tab.active {color:#243f61}
+    .floating-note {position:absolute;z-index:3;left:1%;bottom:109px;background:#fff;box-shadow:0 18px 44px #1f2c3819;border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:11px;transform:rotate(-5deg)}
+    .floating-note .note-icon {height:34px;width:34px;background:#f3eee3;display:grid;place-items:center;border-radius:11px;color:#9e8056}
+    .floating-note strong {display:block;font-size:11px;white-space:nowrap;color:#26374b}
+    .floating-note small {display:block;color:#8e98a1;font-size:9px;margin-top:1px}
+    .sect {padding:100px 0}
+    .section-intro {text-align:center;max-width:720px;margin:0 auto 52px}
+    .kicker {font-size:10px;letter-spacing:.20em;color:#9b845e;font-weight:800;text-transform:uppercase;margin-bottom:17px}
+    h2 {font-size:clamp(39px,4.1vw,58px);line-height:1.13;letter-spacing:-3.1px;font-weight:500;color:var(--navy);margin-bottom:15px}
+    h2 em {font-family:var(--serif);font-weight:400;color:#a68a65;letter-spacing:-2px}
+    .section-intro p {color:#7a858f;font-size:14px;line-height:1.85;max-width:490px;margin:0 auto}
+    .feature-section {background:#fff;border-top:1px solid #f0efeb;border-bottom:1px solid #f0efeb}
+    .feature-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:19px}
+    .feature-card {min-height:238px;background:#fafaf8;border:1px solid #eaece8;border-radius:18px;padding:33px 33px 29px;transition:transform .25s,box-shadow .25s}
+    .feature-card:hover {transform:translateY(-4px);box-shadow:0 12px 26px #1a2d3c0b}
+    .feat-icon {display:grid;place-items:center;width:43px;height:43px;border-radius:14px;color:#47627e;background:#eaeff0;margin-bottom:28px}
+    .feature-card:nth-child(2) .feat-icon {color:#9a7f64;background:#f2eadf}
+    .feature-card:nth-child(3) .feat-icon {color:#68648c;background:#eeedf4}
+    .feat-icon svg {height:20px;width:20px;stroke-width:1.6}
+    .feature-card h3 {font-size:16px;letter-spacing:-.55px;color:#223651;margin-bottom:7px}
+    .feature-card p {font-size:12.4px;color:#818a93;line-height:1.9;margin:0;max-width:280px}
+    .daily-grid {display:grid;grid-template-columns:.85fr 1.15fr;align-items:center;gap:115px}
+    .daily-copy h2 {font-size:clamp(41px,4.4vw,63px)}
+    .daily-copy>p {color:#78848d;line-height:1.9;font-size:14px;margin-bottom:34px}
+    .step {display:flex;gap:17px;padding:20px 0;border-top:1px solid #e5e7e5}
+    .step-num {font-size:11px;color:#b09976;font-weight:800;padding-top:2px}
+    .step h3 {font-size:14px;margin:0 0 5px;color:#26384c;letter-spacing:-.25px}
+    .step p {color:#8a929a;font-size:12px;margin:0;line-height:1.7}
+    .daily-card {background:#eaece8;border-radius:25px;min-height:450px;padding:50px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .daily-card:before {content:'';position:absolute;width:380px;height:380px;border:1px solid #cfd4ce;border-radius:50%;right:-170px;top:-150px}
+    .journal {position:relative;background:#fff;width:100%;max-width:420px;border-radius:18px;box-shadow:0 26px 65px #25344a13;padding:32px 34px}
+    .journal-head {display:flex;justify-content:space-between;align-items:center;color:#8e998f;text-transform:uppercase;letter-spacing:.16em;font-size:9px;font-weight:800}
+    .journal-head svg {width:18px;height:18px;color:#a68c67}
+    .journal h3 {font-family:var(--serif);font-size:36px;line-height:1.19;letter-spacing:-.65px;font-weight:400;color:#243a53;margin:30px 0 17px}
+    .journal p {font-size:12.3px;color:#82909a;line-height:1.9;margin-bottom:28px}
+    .journal-footer {padding-top:19px;border-top:1px solid #e8e9e8;display:flex;justify-content:space-between;align-items:center;color:#526b7d;font-size:11px;font-weight:800}
+    .journal-footer svg {width:17px;height:17px}
+    .market {background:#f1efe9;padding:73px 0}
+    .market-inner {display:flex;align-items:center;gap:35px;justify-content:space-between}
+    .market-inner .market-word {font-family:var(--serif);font-style:italic;font-size:28px;color:#a48a67;white-space:nowrap}
+    .market-copy {flex:1;max-width:620px}
+    .market-copy h3 {font-size:23px;letter-spacing:-.9px;color:#23374d;font-weight:600;margin:0 0 7px}
+    .market-copy p {font-size:12.5px;color:#7b858c;line-height:1.8;margin:0}
+    .text-link {display:inline-flex;align-items:center;gap:11px;font-size:12px;font-weight:800;color:#263c53;white-space:nowrap}
+    .text-link svg {width:16px;height:16px}
+    .join-section {background:var(--navy);color:white;text-align:center;padding:99px 0 101px;position:relative;overflow:hidden}
+    .join-section:before,.join-section:after {content:'';border:1px solid #ffffff14;position:absolute;border-radius:50%;height:560px;width:560px;top:-245px}
+    .join-section:before {left:-250px}.join-section:after {right:-250px}
+    .join-inner {position:relative;z-index:1}
+    .join-section .kicker {color:#d0b996}
+    .join-section h2 {color:#fff;max-width:670px;margin:0 auto 14px}
+    .join-section h2 em {color:#cfb995}
+    .join-section p {color:#b6c1cf;font-size:14px;max-width:440px;margin:0 auto 30px;line-height:1.85}
+    .footer {background:#0e1d32;color:#94a1af;padding:34px 0}
+    .footer-grid {display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .footer .logo {color:white;font-size:18px}
+    .footer .brandmark {background:#233752;width:29px;height:29px;border-radius:9px;transform:scale(.9)}
+    .footer .brandmark:before {height:15px;left:14px;top:7px}
+    .footer .brandmark:after {width:14px;left:8px;top:12px}
+    .footer p {margin:0;font-size:10px}
+    .footer-links {display:flex;flex-wrap:wrap;gap:10px 24px;font-size:12px}
+    .footer-links a:hover {color:white}
+    .modal-overlay {position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0b1931b8;z-index:50;padding:20px;backdrop-filter:blur(7px)}
+    .modal-overlay.open {display:flex}
+    .modal {position:relative;width:min(440px,100%);background:#fff;border-radius:24px;padding:41px;box-shadow:0 24px 80px #0d1a3545}
+    .modal .kicker {margin:0 0 12px}
+    .modal h2 {font-size:37px;letter-spacing:-1.5px;line-height:1.14;margin-bottom:11px}
+    .modal p {font-size:12px;color:#7c8a94;line-height:1.85;margin-bottom:25px}
+    .modal .btn {width:100%;padding:14px}
+    .modal .disclaimer {font-size:10px;color:#a0aab2;margin-top:14px;margin-bottom:0}
+    .modal-close {border:0;background:#f2f3f2;position:absolute;right:20px;top:20px;width:31px;height:31px;border-radius:50%;display:grid;place-items:center;color:#516070}
+    @media(max-width:1100px){.hero-grid{gap:5px}.container{width:min(1180px,calc(100% - 52px))}.navlinks{margin-left:0;gap:20px}.hero-art{transform:scale(.91)}h1{letter-spacing:-4.7px}.daily-grid{gap:50px}}
+    @media(max-width:850px){.navbar{height:72px}.navlinks{display:none;position:absolute;top:72px;left:0;right:0;background:#fbfaf7;flex-direction:column;padding:25px;gap:22px;border-bottom:1px solid #e5e6e5;box-shadow:0 12px 19px #1528400b}.navlinks.open{display:flex}.signin{display:none}.nav-actions{gap:11px}.menu-btn{display:block}.hero-grid{grid-template-columns:1fr;min-height:0;padding:80px 0 45px;gap:15px}.hero-copy{text-align:center}.eyebrow,.cta-row,.hero-meta{justify-content:center}.hero-desc{margin:0 auto 30px}.hero-art{transform:none;min-height:580px}.phone{margin-left:0}.floating-note{left:14%}.feature-grid{gap:13px}.feature-card{padding:24px}.daily-grid{grid-template-columns:1fr;gap:35px}.daily-card{min-height:390px}.market-inner{flex-wrap:wrap}.market-copy{min-width:55%}.sect{padding:75px 0}}
+    @media(max-width:600px){.container{width:calc(100% - 40px)}.navbar{height:68px}.logo{font-size:19px}.brandmark{width:33px;height:33px}.navlinks{top:68px}.nav-actions .btn{font-size:10px;padding:10px 13px}.hero-grid{padding-top:63px;gap:5px}.eyebrow{font-size:9px;letter-spacing:.16em}h1{font-size:clamp(55px,12vw,69px);line-height:1.09;letter-spacing:-4.2px;margin:24px 0 20px}h1 .serif{letter-spacing:-3px}.hero-desc{font-size:13px;padding:0 6px;line-height:1.9}.cta-row{gap:10px}.cta-row .btn{font-size:11px;padding:13px 16px}.hero-meta{margin-top:30px;font-size:9px}.hero-art{min-height:551px;overflow:visible}.phone{transform:rotate(2deg) scale(.9)}.aura{width:360px;height:360px}.arc{width:390px;height:390px}.arc.arc2{width:440px;height:440px}.floating-note{left:-2%;bottom:67px;transform:scale(.84) rotate(-5deg)}.sect{padding:65px 0}.section-intro{margin-bottom:35px}.section-intro p{font-size:12px}.feature-grid{grid-template-columns:1fr;gap:12px}.feature-card{min-height:0;display:grid;grid-template-columns:48px 1fr;column-gap:15px;padding:23px}.feat-icon{grid-row:1 / span 2;margin:0}.feature-card h3{margin:0 0 4px}.feature-card p{font-size:11.7px}.daily-copy h2,h2{font-size:43px;letter-spacing:-2.3px}.daily-copy>p{font-size:12.5px}.daily-card{padding:27px 20px;min-height:365px}.journal{padding:24px 25px}.journal h3{font-size:32px}.market{padding:43px 0}.market-inner{display:block}.market-inner .market-word{display:block;font-size:25px;margin-bottom:12px}.market-copy{margin-bottom:19px}.market-copy h3{font-size:22px}.join-section{padding:70px 0}.join-section p{font-size:12px}.footer-grid{flex-wrap:wrap}.footer-links{gap:15px}.footer p{width:100%}.modal{padding:32px 24px}}
+    .floating-note {pointer-events:none}
+    @media(min-width:851px){.floating-note{left:-78px;bottom:96px}}
+    @media(max-width:600px){.floating-note{bottom:-14px}.hero-grid{padding-bottom:70px}}
+    @media(max-width:400px){.navbar{gap:12px}.nav-actions{gap:4px}.logo{font-size:17px;gap:8px}.nav-actions .btn{padding:10px 11px;gap:8px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
 </head>
 <body>
-<main>
-<div class="night">
-<header><div class="wrap"><a class="brand" href="/"><img src="/assets/logo.png" alt="" width="40" height="40">PrayerHubApp</a><nav aria-label="Main"><a href="#features">What's inside</a><a href="#privacy">Privacy</a><a href="mailto:gigapptechnologies@gmail.com">Contact</a></nav></div></header>
-<section class="wrap hero">
-<div>
-<h1>No one should have to pray alone.</h1>
-<p class="lead">PrayerHubApp is a Christian community where you can share what you're carrying, pray for others by name, and gather in live prayer rooms from anywhere.</p>
-<div class="cta"><a class="btn" href="mailto:gigapptechnologies@gmail.com?subject=Tell%20me%20when%20PrayerHubApp%20launches">Email me at launch</a><span class="soon">Coming soon to Google Play</span></div>
-</div>
-<div class="request">
-<p class="eg">Example prayer request</p>
-<blockquote>Please pray for my mom. Her surgery is on Thursday morning, and she's nervous.</blockquote>
-<div class="vigil" aria-hidden="true"><span class="candle" style="--h:44px"><svg viewBox="0 0 40 52" aria-hidden="true"><path fill="#EBC279" d="M20 2C13 12 8 20 8 30a12 12 0 0024 0c0-6-2-11-6-16 1 5-1 8-3 9-3-8 1-14-3-21z"/></svg><i></i></span><span class="candle lit" style="--h:58px"><svg viewBox="0 0 40 52" aria-hidden="true"><path fill="#EBC279" d="M20 2C13 12 8 20 8 30a12 12 0 0024 0c0-6-2-11-6-16 1 5-1 8-3 9-3-8 1-14-3-21z"/></svg><i></i></span><span class="candle" style="--h:38px"><svg viewBox="0 0 40 52" aria-hidden="true"><path fill="#EBC279" d="M20 2C13 12 8 20 8 30a12 12 0 0024 0c0-6-2-11-6-16 1 5-1 8-3 9-3-8 1-14-3-21z"/></svg><i></i></span><span class="candle lit" style="--h:66px"><svg viewBox="0 0 40 52" aria-hidden="true"><path fill="#EBC279" d="M20 2C13 12 8 20 8 30a12 12 0 0024 0c0-6-2-11-6-16 1 5-1 8-3 9-3-8 1-14-3-21z"/></svg><i></i></span><span class="candle" style="--h:50px"><svg viewBox="0 0 40 52" aria-hidden="true"><path fill="#EBC279" d="M20 2C13 12 8 20 8 30a12 12 0 0024 0c0-6-2-11-6-16 1 5-1 8-3 9-3-8 1-14-3-21z"/></svg><i></i></span><span class="candle" style="--h:72px"><svg viewBox="0 0 40 52" aria-hidden="true"><path fill="#EBC279" d="M20 2C13 12 8 20 8 30a12 12 0 0024 0c0-6-2-11-6-16 1 5-1 8-3 9-3-8 1-14-3-21z"/></svg><i></i></span><span class="candle lit" style="--h:46px"><svg viewBox="0 0 40 52" aria-hidden="true"><path fill="#EBC279" d="M20 2C13 12 8 20 8 30a12 12 0 0024 0c0-6-2-11-6-16 1 5-1 8-3 9-3-8 1-14-3-21z"/></svg><i></i></span><span class="candle" style="--h:60px"><svg viewBox="0 0 40 52" aria-hidden="true"><path fill="#EBC279" d="M20 2C13 12 8 20 8 30a12 12 0 0024 0c0-6-2-11-6-16 1 5-1 8-3 9-3-8 1-14-3-21z"/></svg><i></i></span><span class="candle" style="--h:40px"><svg viewBox="0 0 40 52" aria-hidden="true"><path fill="#EBC279" d="M20 2C13 12 8 20 8 30a12 12 0 0024 0c0-6-2-11-6-16 1 5-1 8-3 9-3-8 1-14-3-21z"/></svg><i></i></span></div>
-<button class="pray" type="button" aria-pressed="false">I prayed</button>
-</div>
-</section>
-</div>
-<section class="wrap features" id="features">
-<h2>A place to ask, and a place to show up</h2>
-<div class="big">
-<article class="a"><h3>Prayer requests</h3><p>Post what you need prayer for. When someone prays, they can let you know, so you're not left wondering whether anyone saw it.</p></article>
-<article class="b"><h3>Live prayer rooms</h3><p>Join an audio room and pray out loud with others, or keep your microphone off and listen. We don't record live rooms.</p></article>
-</div>
-<div class="list">
-<div><h3>Groups</h3><p>Start one for your family, Bible study, or church. Make it public, private, or invite only.</p></div>
-<div><h3>Bible reader</h3><p>Read Scripture in the same place you pray.</p></div>
-<div><h3>Private journal</h3><p>Keep your own prayers, and mark the ones that have been answered.</p></div>
-<div><h3>Testimonies</h3><p>Share what God has done, and read what others have seen.</p></div>
-<div><h3>Churches and ministries</h3><p>Find and follow organizations in the community.</p></div>
-<div><h3>Study assistant</h3><p>Ask an AI assistant for passages and study ideas. It's a study aid, not a pastor.</p></div>
-</div>
-</section>
-<section class="verse"><div class="wrap"><blockquote>For where two or three are gathered together in my name, there am I in the midst of them.</blockquote><cite>Matthew 18:20, KJV</cite></div></section>
-<section class="wrap trust" id="privacy">
-<h2>Prayer is personal. We treat it that way.</h2>
-<ul>
-<li>Your journal is visible only to you, and is never used in search or by the AI assistant.</li>
-<li>We don't sell your personal information or use it for third-party advertising.</li>
-<li>You can block anyone and report anything. People, not software, make the final call on reports.</li>
-<li>You can <a href="/delete-account.html">delete your account</a> from inside the app. The full details are in our <a href="/privacy.html">privacy policy</a>.</li>
-</ul>
-</section>
-<section class="night close"><div class="wrap"><h2>Pray together. Grow together. Believe together.</h2><p>PrayerHubApp is coming to Android first. Send us an email and we'll write back when it's ready to download.</p><a class="btn" href="mailto:gigapptechnologies@gmail.com?subject=Tell%20me%20when%20PrayerHubApp%20launches">Email me at launch</a></div></section>
-</main>
-<footer><div class="wrap">
-<a class="brand" href="/"><img src="/assets/logo.png" alt="" width="40" height="40">PrayerHubApp</a>
-<nav aria-label="Footer"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/delete-account.html">Delete account</a><a href="https://www.instagram.com/prayerhubapp">Instagram</a><a href="mailto:gigapptechnologies@gmail.com">Contact</a></nav>
-<span>&copy; 2026 Gigapp Technologies</span>
-</div></footer>
-<script>
-(function(){var b=document.querySelector('.pray'),c=[].slice.call(document.querySelectorAll('.candle')),start=c.map(function(x){return x.classList.contains('lit')}),t=[];
-b.addEventListener('click',function(){var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent=on?'You prayed':'I prayed';t.forEach(clearTimeout);t=[];var n=0;
-c.forEach(function(x,i){if(start[i])return;if(on)t.push(setTimeout(function(){x.classList.add('lit')},140*n++));else x.classList.remove('lit')})})})();
-</script>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5a8 8 0 0 0-9-1v14a8 8 0 0 1 9 1 8 8 0 0 1 9-1v-14a8 8 0 0 0-9 1Zm0 0v14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M3 20v-2a6 6 0 0 1 12 0v2H3Zm12-15a3 3 0 0 1 0 6m2 3a5.5 5.5 0 0 1 4 5v1h-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3V10Zm6 10v-7h6v7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" stroke="currentColor" fill="none" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.5-.7L3 21l1.7-4.8a8.5 8.5 0 1 1 15.3-4.7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5 14.1 10l7.4 2-7.4 2L12 21.5 9.9 14l-7.4-2 7.4-2L12 2.5Z" stroke="currentColor" stroke-width="1.5" fill="none"/></symbol>
+  </svg>
+  <header class="nav-shell">
+    <nav class="navbar container" aria-label="Main navigation">
+      <a href="#top" class="logo" aria-label="PrayerHub homepage"><span class="brandmark"></span><span>prayerhub</span><small>✳</small></a>
+      <div class="navlinks" id="navlinks"><a href="#why">Why PrayerHub</a><a href="#how">How it works</a><a href="#marketplace">Marketplace</a></div>
+      <div class="nav-actions"><a href="#how" class="signin">Explore</a><button type="button" class="btn btn-dark btn-small open-modal">Join PrayerHub <svg class="arrow-icon"><use href="#i-arrow"/></svg></button><button type="button" id="menu-btn" class="menu-btn" aria-expanded="false" aria-controls="navlinks" aria-label="Toggle navigation"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="dot"></span> A HOME FOR FAITH AND CONNECTION</div>
+          <h1 id="hero-title">Make space for<br><span class="serif">what matters.</span></h1>
+          <p class="hero-desc">A peaceful place to pray, share what’s on your heart, and grow in faith alongside people who care. One meaningful moment at a time.</p>
+          <div class="cta-row"><button type="button" class="btn btn-dark btn-large open-modal">Find your community <svg class="arrow-icon"><use href="#i-arrow"/></svg></button><a href="#how" class="btn btn-light btn-large">Discover PrayerHub</a></div>
+          <div class="hero-meta"><span class="mini-line"></span> Coming soon to Google Play</div>
+        </div>
+        <div class="hero-art" aria-label="Illustration of the PrayerHub mobile experience">
+          <div class="aura"></div><div class="arc"></div><div class="arc arc2"></div>
+          <div class="phone">
+            <div class="phone-inner">
+              <div class="phone-camera"></div>
+              <div class="phone-top"><span>9:41</span><div class="phone-status"><i></i><i></i><i></i></div></div>
+              <div class="app-content">
+                <div class="app-greeting">A moment just for you</div>
+                <div class="app-heading">Good morning, Grace <span class="avatar avatar-sm">G</span></div>
+                <div class="scripture"><div class="scripture-label"><svg><use href="#i-spark"/></svg> TODAY'S SCRIPTURE</div><p class="scripture-quote">“Be still, and know that I am God.”</p><div class="scripture-source">Psalm 46:10 · KJV</div></div>
+                <div class="app-section-head"><strong>Community prayers</strong><span>See all →</span></div>
+                <div class="prayer-card"><div class="requester"><span class="avatar">M</span><span>Miriam</span><small>Just now</small></div><p class="request-text">Praying for peace and clarity as I begin a new chapter. 🤍</p><button class="prayer-action" type="button" aria-pressed="false"><svg width="12" height="12"><use href="#i-heart"/></svg><span>Pray with Miriam</span></button></div>
+              </div>
+              <div class="phone-tabs"><div class="tab active"><svg><use href="#i-home"/></svg>Home</div><div class="tab"><svg><use href="#i-heart"/></svg>Prayer</div><div class="tab"><svg><use href="#i-people"/></svg>Groups</div><div class="tab"><svg><use href="#i-book"/></svg>Discover</div></div>
+            </div>
+          </div>
+          <div class="floating-note"><div class="note-icon"><svg width="18" height="18"><use href="#i-heart"/></svg></div><div><strong>Every prayer matters.</strong><small>Here, no one walks alone.</small></div></div>
+        </div>
+      </div>
+    </section>
+    <section id="why" class="sect feature-section" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-intro"><div class="kicker">FAITH, SIMPLIFIED</div><h2 id="features-title">A little more <em>light</em> in every day.</h2><p>Everything you need to feel supported, grounded, and connected—without the noise.</p></div>
+        <div class="feature-grid">
+          <article class="feature-card"><div class="feat-icon"><svg><use href="#i-heart"/></svg></div><h3>Share a prayer</h3><p>Bring your joys, burdens, and hopes into a welcoming space where every prayer is heard.</p></article>
+          <article class="feature-card"><div class="feat-icon"><svg><use href="#i-book"/></svg></div><h3>Grow in the Word</h3><p>Find daily scripture and simple reflections that meet you right where you are.</p></article>
+          <article class="feature-card"><div class="feat-icon"><svg><use href="#i-people"/></svg></div><h3>Belong together</h3><p>Connect with a community that celebrates, encourages, and prays with you.</p></article>
+        </div>
+      </div>
+    </section>
+    <section id="how" class="sect daily-section" aria-labelledby="how-title">
+      <div class="container daily-grid">
+        <div class="daily-copy"><div class="kicker">A GENTLER DAILY RHYTHM</div><h2 id="how-title">Faith for <em>real life.</em></h2><p>Between busy mornings and quiet evenings, create small moments of connection that have room to grow.</p>
+          <div class="step"><span class="step-num">01</span><div><h3>Begin with a moment</h3><p>Open a daily verse or a thoughtful reflection.</p></div></div>
+          <div class="step"><span class="step-num">02</span><div><h3>Bring what’s on your heart</h3><p>Share a prayer, privately or with a group.</p></div></div>
+          <div class="step"><span class="step-num">03</span><div><h3>Encourage someone else</h3><p>Make someone’s day brighter with a prayer.</p></div></div>
+        </div>
+        <div class="daily-card"><div class="journal"><div class="journal-head"><span>A QUIET MOMENT</span><svg><use href="#i-sun"/></svg></div><h3>Today, choose<br>peace over worry.</h3><p>You don’t have to have everything figured out. Take a breath, trust the journey, and remember you are never alone.</p><div class="journal-footer"><span>Make a little room for grace</span><svg><use href="#i-arrow"/></svg></div></div></div>
+      </div>
+    </section>
+    <section id="marketplace" class="market" aria-labelledby="market-title"><div class="container market-inner"><div class="market-word">Coming next.</div><div class="market-copy"><h3 id="market-title">Faith can be part of every little thing.</h3><p>We’re envisioning a thoughtfully curated Christian marketplace for meaningful gifts, books, and everyday inspiration.</p></div><button type="button" class="text-link open-modal" style="border:0;background:transparent;padding:10px 0">Stay in the loop <svg><use href="#i-arrow"/></svg></button></div></section>
+    <section class="join-section" id="join" aria-labelledby="join-title"><div class="container join-inner"><div class="kicker">YOU BELONG HERE</div><h2 id="join-title">Your next chapter starts <em>with connection.</em></h2><p>Whatever you’re praying for, wherever you’re coming from, there’s a place for you at PrayerHub.</p><button type="button" class="btn btn-light btn-large open-modal">Join the PrayerHub community <svg class="arrow-icon"><use href="#i-arrow"/></svg></button></div></section>
+  </main>
+  <footer class="footer"><div class="container footer-grid"><a href="#top" class="logo"><span class="brandmark"></span><span>prayerhub</span></a><div class="footer-links"><a href="#why">Our purpose</a><a href="#how">The experience</a><a href="#marketplace">Marketplace</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/delete-account.html">Delete account</a><a href="https://www.instagram.com/prayerhubapp">Instagram</a><a href="mailto:gigapptechnologies@gmail.com">Contact</a></div><p>© <span id="year">2026</span> PrayerHub. Faith, together.</p></div></footer>
+  <div class="modal-overlay" id="join-modal" role="presentation"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-text"><button type="button" class="modal-close" id="close-modal" aria-label="Close dialog">×</button><div class="kicker">COME AS YOU ARE</div><h2 id="modal-title">Stay close to what matters.</h2><p id="modal-text">PrayerHub is coming soon to Google Play. Email us and we’ll write back when it’s ready to download.</p><a class="btn btn-dark" href="mailto:gigapptechnologies@gmail.com?subject=Tell%20me%20when%20PrayerHub%20launches">Email me at launch <svg class="arrow-icon"><use href="#i-arrow"/></svg></a><p class="disclaimer">This opens your email app. You can also write to gigapptechnologies@gmail.com.</p></div></div>
+  <script>
+    const modal = document.getElementById('join-modal');
+    const closeButton = document.getElementById('close-modal');
+    const menu = document.getElementById('menu-btn');
+    const links = document.getElementById('navlinks');
+    let priorFocus = null;
+    function openModal() { priorFocus = document.activeElement; modal.classList.add('open'); document.body.style.overflow='hidden'; closeButton.focus(); }
+    function closeModal() { modal.classList.remove('open'); document.body.style.overflow=''; if(priorFocus) priorFocus.focus(); }
+    document.querySelectorAll('.open-modal').forEach(el=>el.addEventListener('click',openModal));
+    closeButton.addEventListener('click',closeModal);
+    modal.addEventListener('click',e=>{if(e.target===modal) closeModal();});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeModal();});
+    document.querySelector('.prayer-action').addEventListener('click',e=>{const b=e.currentTarget;const next=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(next));b.querySelector('span').textContent=next?'Prayer shared':'Pray with Miriam';});
+    menu.addEventListener('click',()=>{const isOpen=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(isOpen));});
+    links.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false');}));
+    document.getElementById('year').textContent=new Date().getFullYear();
+  </script>
 </body>
 </html>
