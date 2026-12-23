@@ -47,6 +47,10 @@
     .btn:hover{background:#274670}
     .btn svg{width:18px;height:18px}
     .nav .btn{min-height:46px;padding:0 20px;font-size:15px}
+    .btn.gold{background:#e3b65c;color:var(--navy)}
+    .btn.gold:hover{background:#eec67a}
+    .nav .gold{gap:8px}
+    .nav .btn+.btn{margin-left:-20px}
     .btn.alt{background:#fff;color:var(--navy);border-color:#cfd3d6}
     .btn.alt:hover{border-color:var(--navy);background:#fff}
     .btn.inv{background:#fff;color:var(--navy)}
@@ -102,11 +106,15 @@
     details[open] summary:after{transform:rotate(225deg) translate(-3px,-3px)}
     details p{padding:0 40px 24px 0;color:var(--muted)}
     details a{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
-    .give{background:#fff;border-top:1px solid var(--line);padding:76px 0}
+    .give{background:#f6e7c6;padding:84px 0}
     .give .wrap{display:flex;align-items:center;justify-content:space-between;gap:48px}
-    .give .lead{margin-top:12px;max-width:30em}
+    .give .lead{margin-top:12px;max-width:30em;color:#3f4a5a}
+    .give h2 em{color:#7a5a28}
+    .give .btn{min-height:62px;padding:0 36px;font-size:18px;background:var(--navy);color:#fff}
+    .give .btn:hover{background:#274670}
+    .give .btn svg{width:22px;height:22px;color:#e3b65c}
     .give .act{flex:none;text-align:center;max-width:300px}
-    .give small{display:block;margin-top:14px;font-size:14px;line-height:1.5;color:var(--muted)}
+    .give small{display:block;margin-top:14px;font-size:14px;line-height:1.5;color:#3f4a5a}
     .join{background:var(--navy);text-align:center;padding:108px 0}
     .join h2{color:#fff;max-width:14em;margin-inline:auto}
     .join p{color:#c8d1dd;max-width:30em;margin:18px auto 34px}
@@ -131,10 +139,11 @@
       .links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--cream);flex-direction:column;padding:12px 24px 20px;border-bottom:1px solid var(--line)}
       .links.open{display:flex}
       .links a{font-size:17px;padding:0;min-height:48px}
-      .nav .wrap{gap:10px;height:70px}.nav .btn{margin-left:auto}
+      .nav .wrap{gap:10px;height:70px}.nav .gold{margin-left:auto}.nav .btn+.btn{margin-left:0}
       .split,.faq .wrap{gap:44px}
     }
     @media(max-width:760px){
+      .nav .notify{display:none}
       body{font-size:16px}
       .wrap{width:calc(100% - 40px)}
       .hero .wrap,.split,.faq .wrap{grid-template-columns:1fr}
@@ -153,7 +162,7 @@
       dialog{padding:32px 24px 28px}
     }
     @media(max-width:400px){.logo{font-size:19px;gap:8px}.nav .btn{padding:0 15px;font-size:14px}}
-    @media(max-width:379px){.nav .btn{display:none}.menu{margin-left:auto}}
+    @media(max-width:345px){.nav .gold svg{display:none}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
   </style>
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://prayerhub.io/#org", "name": "PrayerHub", "alternateName": "PrayerHubApp", "url": "https://prayerhub.io/", "logo": "https://prayerhub.io/assets/logo.png", "email": "gigapptechnologies@gmail.com", "sameAs": ["https://www.instagram.com/prayerhubapp", "https://www.facebook.com/theprayerhub"]}, {"@type": "WebSite", "@id": "https://prayerhub.io/#site", "name": "PrayerHub", "alternateName": ["PrayerHubApp", "prayerhub.io"], "url": "https://prayerhub.io/", "publisher": {"@id": "https://prayerhub.io/#org"}, "inLanguage": "en"}]}</script>
@@ -178,7 +187,8 @@
   <header class="nav">
     <div class="wrap">
       <a href="/" class="logo" aria-label="PrayerHub home"><img class="mark" src="/assets/mark.webp" width="40" height="40" alt="">PrayerHub</a>
-      <nav class="links" id="links" aria-label="Main"><a href="#live">Live rooms</a><a href="#features">Features</a><a href="#safety">Safety</a><a href="#faq">Questions</a><a href="#support">Support</a></nav>
+      <nav class="links" id="links" aria-label="Main"><a href="#live">Live rooms</a><a href="#features">Features</a><a href="#safety">Safety</a><a href="#faq">Questions</a></nav>
+      <a class="btn gold" href="#support"><svg aria-hidden="true"><use href="#i-heart"/></svg>Support</a>
       <button type="button" class="btn notify">Tell me at launch</button>
       <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="links" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
@@ -237,6 +247,12 @@
         <a class="more" href="/child-safety.html">Read our child safety standards</a>
       </div>
     </section>
+    <section class="give" id="support">
+      <div class="wrap">
+        <div><h2>Support <em>PrayerHub.</em></h2><p class="lead">Your gift helps pay for hosting, live prayer rooms, and building the app.</p></div>
+        <div class="act"><a class="btn" href="https://www.paypal.com/ncp/payment/23XBGVDAHE2KW" target="_blank" rel="noopener">Support PrayerHub <svg aria-hidden="true"><use href="#i-heart"/></svg></a><small>Opens a secure PayPal page. Gifts are not tax&#8209;deductible.</small></div>
+      </div>
+    </section>
     <section class="sect faq" id="faq">
       <div class="wrap">
         <h2>Common <em>questions.</em></h2>
@@ -247,12 +263,6 @@
           <details><summary><h3>Do I have to speak in a live room?</h3></summary><p>No. You join as a listener, and you can stay one. To pray out loud, raise your hand and the host can invite you to speak.</p></details>
           <details><summary><h3>Can my church or small group use PrayerHub?</h3></summary><p>Yes. You can create a prayer group and choose whether it’s public, private, or invite only.</p></details>
         </div>
-      </div>
-    </section>
-    <section class="give" id="support">
-      <div class="wrap">
-        <div><h2>Support <em>PrayerHub.</em></h2><p class="lead">Your gift helps pay for hosting, live prayer rooms, and building the app.</p></div>
-        <div class="act"><a class="btn alt" href="https://www.paypal.com/ncp/payment/23XBGVDAHE2KW" target="_blank" rel="noopener">Support PrayerHub <svg aria-hidden="true"><use href="#i-heart"/></svg></a><small>Opens a secure PayPal page. Gifts are not tax&#8209;deductible.</small></div>
       </div>
     </section>
     <section class="join">
