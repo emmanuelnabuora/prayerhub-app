@@ -38,10 +38,7 @@
     .nav{position:sticky;top:0;z-index:20;background:rgba(251,250,247,.96);border-bottom:1px solid var(--line)}
     .nav .wrap{height:76px;display:flex;align-items:center;gap:32px}
     .logo{display:flex;align-items:center;gap:11px;font-weight:800;font-size:22px;letter-spacing:-.04em;color:var(--navy);min-height:44px}
-    .mark{width:35px;height:35px;border-radius:12px;background:var(--navy);position:relative;flex:none}
-    .mark:before,.mark:after{content:'';position:absolute;background:#f8f4e9;border-radius:4px}
-    .mark:before{width:3px;height:18px;top:8px;left:16px}
-    .mark:after{height:3px;width:16px;left:9.5px;top:14px}
+    .mark{width:40px;height:40px;flex:none}
     .links{display:flex;gap:6px;margin-left:auto}
     .links a{display:flex;align-items:center;min-height:44px;padding:0 13px;font-size:15px;font-weight:600;color:#435064}
     .links a:hover{color:var(--navy);text-decoration:underline;text-underline-offset:6px}
@@ -116,7 +113,7 @@
     footer{background:var(--deep);color:#b4bfcc;padding:40px 0 44px;font-size:15px}
     footer .wrap{display:grid;grid-template-columns:auto 1fr;gap:16px 56px;align-items:start}
     footer .logo{color:#fff;font-size:19px}
-    footer .mark{background:#2b4060}
+    footer .mark{border-radius:11px;box-shadow:0 0 0 1px #ffffff2e}
     footer nav{display:flex;flex-wrap:wrap;gap:0 26px;justify-content:flex-end}
     footer nav a{display:flex;align-items:center;min-height:44px}
     footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5px}
@@ -156,7 +153,7 @@
       dialog{padding:32px 24px 28px}
     }
     @media(max-width:400px){.logo{font-size:19px;gap:8px}.nav .btn{padding:0 15px;font-size:14px}}
-    @media(max-width:359px){.nav .btn{display:none}.menu{margin-left:auto}}
+    @media(max-width:379px){.nav .btn{display:none}.menu{margin-left:auto}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
   </style>
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://prayerhub.io/#org", "name": "PrayerHub", "alternateName": "PrayerHubApp", "url": "https://prayerhub.io/", "logo": "https://prayerhub.io/assets/logo.png", "email": "gigapptechnologies@gmail.com", "sameAs": ["https://www.instagram.com/prayerhubapp", "https://www.facebook.com/theprayerhub"]}, {"@type": "WebSite", "@id": "https://prayerhub.io/#site", "name": "PrayerHub", "alternateName": ["PrayerHubApp", "prayerhub.io"], "url": "https://prayerhub.io/", "publisher": {"@id": "https://prayerhub.io/#org"}, "inLanguage": "en"}]}</script>
@@ -180,7 +177,7 @@
   </svg>
   <header class="nav">
     <div class="wrap">
-      <a href="/" class="logo" aria-label="PrayerHub home"><span class="mark"></span>PrayerHub</a>
+      <a href="/" class="logo" aria-label="PrayerHub home"><img class="mark" src="/assets/mark.webp" width="40" height="40" alt="">PrayerHub</a>
       <nav class="links" id="links" aria-label="Main"><a href="#live">Live rooms</a><a href="#features">Features</a><a href="#safety">Safety</a><a href="#faq">Questions</a><a href="#support">Support</a></nav>
       <button type="button" class="btn notify">Tell me at launch</button>
       <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="links" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -268,7 +265,7 @@
   </main>
   <footer>
     <div class="wrap">
-      <a href="/" class="logo" aria-label="PrayerHub home"><span class="mark"></span>PrayerHub</a>
+      <a href="/" class="logo" aria-label="PrayerHub home"><img class="mark" src="/assets/mark.webp" width="40" height="40" alt="">PrayerHub</a>
       <nav aria-label="Footer"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/child-safety.html">Child safety</a><a href="/delete-account.html">Delete account</a><a href="https://www.instagram.com/prayerhubapp">Instagram</a><a href="https://www.facebook.com/theprayerhub">Facebook</a><a href="mailto:gigapptechnologies@gmail.com">Contact</a></nav>
       <p>© 2026 PrayerHub. App screens show sample content.</p>
     </div>
