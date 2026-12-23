@@ -34,10 +34,12 @@ export class SfuProvider {
     return token.toJwt();
   }
 
-  async muteParticipant(roomName: string, userId: string, muted: boolean) {
-    return this.client.mutePublishedTrack(roomName, userId, '', muted).catch(() => undefined);
-    // In production, iterate the participant's actual track SIDs from listParticipants();
-    // simplified here since Sprint 3 focuses on the moderation/authorization flow.
+  // Changes a connected participant's mic rights in place. Taking the right away
+  // also makes LiveKit unpublish whatever they were sending.
+  async setCanPublish(roomName: string, userId: string, canPublish: boolean) {
+    return this.client.updateParticipant(roomName, userId, {
+      permission: { canPublish, canSubscribe: true, canPublishData: true },
+    });
   }
 
   async removeParticipant(roomName: string, userId: string) {

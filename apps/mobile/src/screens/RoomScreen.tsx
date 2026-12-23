@@ -5,6 +5,8 @@ import { useRoom, useJoinRoomToken, useRaiseHand, useChangeRole, useRemovePartic
 import { useLiveSocket } from '../audio/useLiveSocket';
 import { useLiveRoomContext } from '../live/LiveRoomContext';
 import SpeakerTile from '../components/SpeakerTile';
+import ContentMenu from '../components/ContentMenu';
+import { useCurrentUser } from '../api/users';
 import FlameMark from '../components/FlameMark';
 import { colors, type, space, radius } from '../theme';
 
@@ -48,8 +50,18 @@ export default function RoomScreen({ route, navigation }: any) {
     }
   }, [tokenData?.sfuUrl, tokenData?.token, room?.title]);
 
-  const isModerator = tokenData?.role === 'host' || tokenData?.role === 'co_host';
-  const canSpeak = tokenData?.role === 'host' || tokenData?.role === 'co_host' || tokenData?.role === 'speaker';
+  // The live participant list wins over the role we joined with, so being made a
+  // speaker (or a listener again) takes effect without leaving the room.
+  const { data: me } = useCurrentUser();
+  const role = room?.participants?.find((p: any) => p.userId === me?.id)?.role ?? tokenData?.role;
+  const isModerator = role === 'host' || role === 'co_host';
+  const canSpeak = isModerator || role === 'speaker';
+  const micOn = activeRoom?.roomId === roomId && activeRoom.micEnabled;
+
+  // Losing speaker rights always turns the microphone off on this phone too.
+  React.useEffect(() => {
+    if (role && !canSpeak && micOn) setMicEnabled(false);
+  }, [role, canSpeak, micOn]);
 
   if (!room) {
     return (
@@ -65,8 +77,15 @@ export default function RoomScreen({ route, navigation }: any) {
       <LinearGradient colors={[colors.indigoDeep, colors.indigo]} style={styles.loadingRoot}>
         <FlameMark size={44} />
         <Text style={styles.loadingText}>
-          Live audio needs the full PrayerHubApp build{'\n'}(not available in Expo Go preview)
+          We couldn't connect to the live audio.{'\n'}Check your connection and try again.
         </Text>
+        <TouchableOpacity
+          style={styles.leaveButton}
+          onPress={() => { leaveRoom(); navigation.goBack(); }}
+          accessibilityRole="button"
+        >
+          <Text style={styles.leaveButtonText}>Go Back</Text>
+        </TouchableOpacity>
       </LinearGradient>
     );
   }
@@ -74,7 +93,10 @@ export default function RoomScreen({ route, navigation }: any) {
   return (
     <LinearGradient colors={[colors.indigoDeep, colors.indigo]} style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.roomTitle} maxFontSizeMultiplier={1.3}>{room.title}</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.roomTitle} maxFontSizeMultiplier={1.3}>{room.title}</Text>
+          <ContentMenu targetType="room" targetId={roomId} author={room.host} label="room" tint={colors.textOnDark} />
+        </View>
         <Text style={styles.roomTopic}>{room.topic}</Text>
         <View style={styles.connectionRow}>
           <View style={[styles.connectionDot, { backgroundColor: connected ? colors.success : colors.flame }]} />
@@ -106,11 +128,12 @@ export default function RoomScreen({ route, navigation }: any) {
         {canSpeak ? (
           <TouchableOpacity
             style={styles.micButton}
-            onPress={() => setMicEnabled(true)}
+            onPress={() => setMicEnabled(!micOn)}
+            disabled={!connected}
             accessibilityRole="button"
-            accessibilityLabel="Unmute your microphone"
+            accessibilityLabel={micOn ? 'Mute your microphone' : 'Unmute your microphone'}
           >
-            <Text style={styles.micButtonText}>🎙️ Unmute</Text>
+            <Text style={styles.micButtonText}>{micOn ? '🔇 Mute' : '🎙️ Unmute'}</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
@@ -122,7 +145,7 @@ export default function RoomScreen({ route, navigation }: any) {
             <Text style={styles.handButtonText}>✋ Raise Hand</Text>
           </TouchableOpacity>
         )}
-        {tokenData?.role === 'host' ? (
+        {role === 'host' ? (
           <TouchableOpacity
             style={styles.endButton}
             onPress={() => endRoom.mutate(undefined, { onSuccess: () => { leaveRoom(); navigation.goBack(); } })}
@@ -151,7 +174,8 @@ const styles = StyleSheet.create({
   loadingText: { color: colors.textOnDark, fontSize: type.size.base },
   container: { flex: 1 },
   header: { paddingTop: 56, paddingHorizontal: space.lg, paddingBottom: space.md },
-  roomTitle: { fontFamily: type.fontFamily.display, color: '#fff', fontSize: type.size.lg },
+  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  roomTitle: { flexShrink: 1, fontFamily: type.fontFamily.display, color: '#fff', fontSize: type.size.lg },
   roomTopic: { color: colors.flame, marginTop: 2, fontSize: type.size.sm },
   connectionRow: { flexDirection: 'row', alignItems: 'center', marginTop: space.sm, gap: 6 },
   connectionDot: { width: 6, height: 6, borderRadius: 3 },

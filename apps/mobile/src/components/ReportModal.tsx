@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Modal, StyleSheet, KeyboardAvoidingView, Platform, Keyboard, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useCreateReport } from '../api/moderation';
+import { useCreateReport, ReportTarget } from '../api/moderation';
 import { colors, type, space, radius } from '../theme';
 
-const REASONS = ['Harassment', 'Spam', 'Hate or abuse', 'Sexual content', 'Fraud or scam', 'Dangerous content', 'Other'];
+export type { ReportTarget };
+
+const REASONS = ['Harassment', 'Spam', 'Hate or abuse', 'Sexual content', 'Child safety', 'Fraud or scam', 'Dangerous content', 'Other'];
 
 // A single reusable modal for reporting any kind of content — the backend's
 // CreateReportDto already accepts a generic targetType/targetId, so this
@@ -15,7 +17,7 @@ export default function ReportModal({
 }: {
   visible: boolean;
   onClose: () => void;
-  targetType: 'user' | 'prayer_request' | 'comment' | 'message' | 'room' | 'post' | 'testimony';
+  targetType: ReportTarget;
   targetId: string;
 }) {
   const insets = useSafeAreaInsets();
@@ -33,14 +35,15 @@ export default function ReportModal({
           setSelectedReason(null);
           setDetails('');
           onClose();
-          Alert.alert('Report submitted', 'Thank you — our moderation team will review this.');
+          Alert.alert('Report submitted', 'Thank you — our team will review this.');
         },
+        onError: () => Alert.alert("Couldn't send your report", 'Please check your connection and try again.'),
       },
     );
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.overlay}>
         <View style={[styles.card, { paddingBottom: space.xl + insets.bottom }]}>
           <Text style={styles.title}>Report content</Text>

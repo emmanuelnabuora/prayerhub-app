@@ -54,8 +54,8 @@ export class TestimoniesController {
   constructor(private readonly testimoniesService: TestimoniesService) {}
 
   @Get()
-  list(@Query('page') page?: string, @Query('limit') limit?: string) {
-    return this.testimoniesService.list(Number(page) || 1, Number(limit) || 20);
+  list(@Req() req: any, @Query('page') page?: string, @Query('limit') limit?: string) {
+    return this.testimoniesService.list(req.user.userId, Number(page) || 1, Number(limit) || 20);
   }
 
   @Post()

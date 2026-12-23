@@ -19,6 +19,7 @@ import FeedScreen from '../screens/FeedScreen';
 import TestimoniesScreen from '../screens/TestimoniesScreen';
 import SearchScreen from '../screens/SearchScreen';
 import UserProfileScreen from '../screens/UserProfileScreen';
+import { features } from '../config/features';
 import AssistantScreen from '../screens/AssistantScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
 import SettingsScreen from '../screens/SettingsScreen';
@@ -94,7 +95,7 @@ function HomeStackNavigator() {
       <HomeStack.Screen name="UserProfile" component={UserProfileScreen} />
       <HomeStack.Screen name="BibleReader" component={BibleReaderScreen} />
       <HomeStack.Screen name="Chat" component={ChatScreen} />
-      <HomeStack.Screen name="Assistant" component={AssistantScreen} />
+      {features.assistant && <HomeStack.Screen name="Assistant" component={AssistantScreen} />}
       <HomeStack.Screen name="Notifications" component={NotificationsScreen} />
     </HomeStack.Navigator>
   );

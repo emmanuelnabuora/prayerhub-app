@@ -7,9 +7,13 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as WebBrowser from 'expo-web-browser';
 import * as Google from 'expo-auth-session/providers/google';
 import { useLogin, useRegister, useGoogleSignIn } from '../api/auth';
+import { features } from '../config/features';
 import { colors, type, space, radius, shadow } from '../theme';
 
 WebBrowser.maybeCompleteAuthSession();
+
+const TERMS_URL = 'https://prayerhub.io/terms.html';
+const PRIVACY_URL = 'https://prayerhub.io/privacy.html';
 
 // Only a "Web application" OAuth Client ID exists for this project so far —
 // using it for all platforms works fine with expo-auth-session's browser-based
@@ -26,6 +30,8 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const needsTerms = mode === 'register' && !acceptedTerms;
 
   const login = useLogin();
   const register = useRegister();
@@ -44,6 +50,7 @@ export default function LoginScreen() {
   }, [googleResponse]);
 
   const submit = () => {
+    if (needsTerms) return;
     if (mode === 'login') {
       login.mutate({ email, password });
     } else {
@@ -125,12 +132,34 @@ export default function LoginScreen() {
           accessibilityLabel="Password"
         />
 
+        {mode === 'register' && (
+          <View style={styles.termsRow}>
+            <TouchableOpacity
+              style={[styles.checkbox, acceptedTerms && styles.checkboxOn]}
+              onPress={() => setAcceptedTerms(!acceptedTerms)}
+              hitSlop={12}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: acceptedTerms }}
+              accessibilityLabel="I am 13 or older and I agree to the Terms of Service and Privacy Policy"
+            >
+              {acceptedTerms && <Text style={styles.checkmark}>✓</Text>}
+            </TouchableOpacity>
+            <Text style={styles.termsText}>
+              I am 13 or older and I agree to the{' '}
+              <Text style={styles.termsLink} accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)}>Terms of Service</Text>
+              {' '}and{' '}
+              <Text style={styles.termsLink} accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)}>Privacy Policy</Text>.
+            </Text>
+          </View>
+        )}
+
         {errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
 
         <TouchableOpacity
-          style={styles.submitButton}
+          style={[styles.submitButton, needsTerms && styles.submitButtonDisabled]}
           onPress={submit}
-          disabled={pending}
+          disabled={pending || needsTerms}
+          accessibilityState={{ disabled: pending || needsTerms }}
           accessibilityRole="button"
           accessibilityLabel={mode === 'login' ? 'Log in' : 'Create account'}
         >
@@ -141,21 +170,25 @@ export default function LoginScreen() {
           )}
         </TouchableOpacity>
 
-        <View style={styles.dividerRow}>
-          <View style={styles.dividerLine} />
-          <Text style={styles.dividerText}>or</Text>
-          <View style={styles.dividerLine} />
-        </View>
+        {features.googleSignIn && (
+          <>
+            <View style={styles.dividerRow}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>or</Text>
+              <View style={styles.dividerLine} />
+            </View>
 
-        <TouchableOpacity
-          style={styles.googleButton}
-          onPress={() => promptGoogleSignIn()}
-          disabled={!googleRequest || pending}
-          accessibilityRole="button"
-          accessibilityLabel="Continue with Google"
-        >
-          <Text style={styles.googleButtonText}>Continue with Google</Text>
-        </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.googleButton}
+              onPress={() => promptGoogleSignIn()}
+              disabled={!googleRequest || pending}
+              accessibilityRole="button"
+              accessibilityLabel="Continue with Google"
+            >
+              <Text style={styles.googleButtonText}>Continue with Google</Text>
+            </TouchableOpacity>
+          </>
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -188,6 +221,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.flame, borderRadius: radius.md, paddingVertical: space.md,
     alignItems: 'center', marginTop: space.sm, ...shadow.flameGlow,
   },
+  submitButtonDisabled: { opacity: 0.45 },
+  termsRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: space.md, gap: space.sm },
+  checkbox: {
+    width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: colors.mutedText,
+    backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center',
+  },
+  checkboxOn: { backgroundColor: colors.indigo, borderColor: colors.indigo },
+  checkmark: { color: '#fff', fontWeight: '700', fontSize: 14, lineHeight: 18 },
+  termsText: { flex: 1, color: colors.text, fontSize: type.size.sm, lineHeight: 21 },
+  termsLink: { color: colors.indigo, fontWeight: '700', textDecorationLine: 'underline' },
   submitButtonText: { color: colors.indigoDeep, fontWeight: '700', fontSize: type.size.base },
   dividerRow: { flexDirection: 'row', alignItems: 'center', marginVertical: space.lg },
   dividerLine: { flex: 1, height: 1, backgroundColor: colors.cardBorder },

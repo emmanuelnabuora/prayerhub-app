@@ -5,6 +5,7 @@ import { colors, type, space, radius, shadow } from '../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
+import ContentMenu from '../components/ContentMenu';
 
 export default function FeedScreen() {
   const { data: posts, isLoading } = useFeed();
@@ -30,7 +31,10 @@ export default function FeedScreen() {
           renderItem={({ item, index }: any) => (
             <FadeInView delay={Math.min(index, 6) * 40}>
               <View style={styles.card}>
-                <Text style={styles.cardAuthor}>{item.author.displayName}</Text>
+                <View style={styles.cardTop}>
+                  <Text style={styles.cardAuthor}>{item.author.displayName}</Text>
+                  <ContentMenu targetType="post" targetId={item.id} author={item.author} label="post" />
+                </View>
                 {item.type === 'scripture' && <Text style={styles.scriptureRef}>{item.scriptureReference}</Text>}
                 {!!item.body && <Text style={styles.cardBody}>{item.body}</Text>}
                 {item.type === 'audio' && item.media && (
@@ -129,6 +133,7 @@ const styles = StyleSheet.create({
   newButtonText: { color: '#fff', fontWeight: '700', fontSize: type.size.sm },
   loadingState: { alignItems: 'center', marginTop: 60 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, marginBottom: space.md, borderWidth: 1, borderColor: colors.cardBorder, ...shadow.card },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   cardAuthor: { color: colors.mutedText, fontSize: type.size.xs, marginBottom: 4 },
   scriptureRef: { color: colors.flameDeep, fontWeight: '700', marginBottom: 4 },
   cardBody: { color: colors.text, marginBottom: space.sm, lineHeight: type.size.base * type.lineHeight.normal },

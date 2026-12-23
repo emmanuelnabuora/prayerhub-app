@@ -5,6 +5,7 @@ import { colors, type, space, radius, shadow } from '../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
+import ContentMenu from '../components/ContentMenu';
 
 // Prayer cards echo the landing page's corkboard note cards — a warm card
 // with a small accent tab, handwritten-feeling italic Fraunces for the
@@ -42,9 +43,12 @@ export default function PrayScreen() {
               <View style={styles.card}>
                 <View style={styles.cardAccent} accessibilityElementsHidden importantForAccessibility="no" />
                 <View style={styles.cardBody}>
-                  <Text style={styles.cardAuthor}>
-                    {item.author.anonymous ? 'Anonymous' : item.author.displayName}
-                  </Text>
+                  <View style={styles.cardTop}>
+                    <Text style={styles.cardAuthor}>
+                      {item.author.anonymous ? 'Anonymous' : item.author.displayName}
+                    </Text>
+                    <ContentMenu targetType="prayer_request" targetId={item.id} author={item.author} label="prayer request" />
+                  </View>
                   <Text style={styles.cardTitle} maxFontSizeMultiplier={1.4}>{item.title}</Text>
                   <Text style={styles.cardText} maxFontSizeMultiplier={1.5}>{item.description}</Text>
                   <View style={styles.cardFooter}>
@@ -167,6 +171,7 @@ const styles = StyleSheet.create({
   },
   cardAccent: { width: 4, backgroundColor: colors.flame },
   cardBody: { flex: 1, padding: space.lg },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   cardAuthor: { color: colors.mutedText, fontSize: type.size.xs, marginBottom: 4 },
   cardTitle: { fontFamily: type.fontFamily.display, fontSize: type.size.md, color: colors.text, marginBottom: 6 },
   cardText: {

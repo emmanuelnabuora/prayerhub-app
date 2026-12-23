@@ -1,6 +1,7 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pool } from 'pg';
 import { PG_POOL } from '../database/database.module';
+import { notBlocked } from '../common/block-filter';
 import { CreateGroupDto, UpdateGroupDto, ChangeMemberRoleDto, SetScheduleDto, PostDiscussionDto } from './dto';
 import { NotificationsService } from '../notifications/notifications.service';
 
@@ -252,8 +253,9 @@ export class GroupsService {
       `select gd.id, gd.body, gd.scripture_reference as "scriptureReference", gd.created_at as "createdAt",
               u.id as "authorId", u.display_name as "authorName", u.avatar_url as "authorAvatarUrl"
        from group_discussions gd join users u on u.id = gd.user_id
-       where gd.group_id = $1 order by gd.created_at asc`,
-      [groupId],
+       where gd.group_id = $1 and ${notBlocked('$2', 'gd.user_id')}
+       order by gd.created_at asc`,
+      [groupId, userId],
     );
     return result.rows;
   }

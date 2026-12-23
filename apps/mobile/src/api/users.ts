@@ -42,7 +42,10 @@ export function useDeleteAccount() {
 }
 
 export function useBlockUser() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (userId: string) => (await api.post(`/users/${userId}/block`)).data,
+    // Blocking changes what every list is allowed to show, so refresh them all.
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 }

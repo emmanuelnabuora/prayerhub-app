@@ -6,6 +6,7 @@ import { useCreatePrayerRequest } from '../api/prayers';
 import { colors, type, space, radius, shadow } from '../theme';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
+import ContentMenu from '../components/ContentMenu';
 
 const DAY_LABELS: Record<string, string> = { MO: 'Mon', TU: 'Tue', WE: 'Wed', TH: 'Thu', FR: 'Fri', SA: 'Sat', SU: 'Sun' };
 const BIBLE_STUDY_TABS = ['About', 'Discussion', 'Resources', 'Members'] as const;
@@ -196,7 +197,15 @@ function DiscussionTab({ groupId, isMember, insets }: { groupId: string; isMembe
         contentContainerStyle={{ padding: space.lg }}
         renderItem={({ item }: any) => (
           <View style={styles.discussionCard}>
-            <Text style={styles.discussionAuthor}>{item.authorName}</Text>
+            <View style={styles.discussionTop}>
+              <Text style={styles.discussionAuthor}>{item.authorName}</Text>
+              <ContentMenu
+                targetType="group_post"
+                targetId={item.id}
+                author={{ id: item.authorId, displayName: item.authorName }}
+                label="post"
+              />
+            </View>
             <Text style={styles.discussionBody}>{item.body}</Text>
           </View>
         )}
@@ -301,6 +310,7 @@ const styles = StyleSheet.create({
   emptyTabState: { alignItems: 'center', marginTop: 60, paddingHorizontal: space.xl },
   emptyTabText: { textAlign: 'center', color: colors.mutedText, marginTop: space.md, fontSize: type.size.base },
   discussionCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: space.md, marginBottom: space.sm, borderWidth: 1, borderColor: colors.cardBorder },
+  discussionTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   discussionAuthor: { color: colors.mutedText, fontSize: type.size.xs, marginBottom: 4, fontWeight: '600' },
   discussionBody: { color: colors.text, fontSize: type.size.base },
   discussionInputRow: { flexDirection: 'row', alignItems: 'flex-end', padding: space.md, gap: space.sm, borderTopWidth: 1, borderTopColor: colors.divider, backgroundColor: colors.card },

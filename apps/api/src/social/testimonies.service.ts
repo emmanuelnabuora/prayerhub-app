@@ -1,6 +1,7 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pool } from 'pg';
 import { PG_POOL } from '../database/database.module';
+import { notBlocked } from '../common/block-filter';
 import { CreateTestimonyDto } from './dto';
 import { NotificationsService } from '../notifications/notifications.service';
 
@@ -13,15 +14,15 @@ export class TestimoniesService {
   // testimony is meant to be a public encouragement once someone chooses to post
   // it. Draft/answered-but-private prayers stay in the journal until the user
   // explicitly converts them (see prayers/journal.service.ts).
-  async list(page = 1, limit = 20) {
+  async list(userId: string, page = 1, limit = 20) {
     const offset = (page - 1) * limit;
     const result = await this.db.query(
       `select t.*, u.username, u.display_name, u.avatar_url,
               (select count(*) from testimony_reactions tr where tr.testimony_id = t.id) as reaction_count
        from testimonies t join users u on u.id = t.user_id
-       where t.deleted_at is null
-       order by t.created_at desc limit $1 offset $2`,
-      [limit, offset],
+       where t.deleted_at is null and ${notBlocked('$1', 't.user_id')}
+       order by t.created_at desc limit $2 offset $3`,
+      [userId, limit, offset],
     );
     return result.rows.map(this.serialize);
   }

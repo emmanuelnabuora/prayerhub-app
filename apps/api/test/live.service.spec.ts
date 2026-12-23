@@ -11,8 +11,8 @@ describe('LiveRoomsService authorization', () => {
         return { rows: [{ sfu_room_name: 'room-1' }], rowCount: 1 };
       }),
     };
-    const sfu = { muteParticipant: jest.fn(), removeParticipant: jest.fn() };
-    return new LiveRoomsService(db as any, sfu as any, { create: jest.fn() } as any);
+    const sfu = { setCanPublish: jest.fn(), removeParticipant: jest.fn() };
+    return Object.assign(new LiveRoomsService(db as any, sfu as any, { create: jest.fn() } as any), { testSfu: sfu });
   }
 
   it('blocks a plain listener from changing another participant\'s role', async () => {
@@ -34,5 +34,13 @@ describe('LiveRoomsService authorization', () => {
     await expect(
       service.changeRole('room-1', 'cohost-user', { targetUserId: 'target', role: 'speaker' }),
     ).resolves.toEqual({ success: true });
+  });
+
+  it('gives mic rights on promotion and takes them away on demotion', async () => {
+    const service = makeService('host');
+    await service.changeRole('room-1', 'host-user', { targetUserId: 'target', role: 'speaker' });
+    expect(service.testSfu.setCanPublish).toHaveBeenLastCalledWith('room-1', 'target', true);
+    await service.changeRole('room-1', 'host-user', { targetUserId: 'target', role: 'listener' });
+    expect(service.testSfu.setCanPublish).toHaveBeenLastCalledWith('room-1', 'target', false);
   });
 });

@@ -8,9 +8,11 @@
     "android": "expo start --android"
   },
   "dependencies": {
+    "@config-plugins/react-native-webrtc": "13.0.0",
     "@expo-google-fonts/fraunces": "^0.2.3",
     "@expo/vector-icons": "^15.0.3",
     "@livekit/react-native": "^2.4.0",
+    "@livekit/react-native-expo-plugin": "1.0.2",
     "@livekit/react-native-webrtc": "^144.1.2",
     "@react-navigation/bottom-tabs": "^6.5.20",
     "@react-navigation/native": "^6.1.17",

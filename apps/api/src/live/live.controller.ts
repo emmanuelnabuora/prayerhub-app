@@ -10,8 +10,8 @@ export class LiveController {
   constructor(private readonly liveRoomsService: LiveRoomsService) {}
 
   @Get('rooms')
-  list() {
-    return this.liveRoomsService.list();
+  list(@Req() req: any) {
+    return this.liveRoomsService.list(req.user.userId);
   }
 
   @Post('rooms')

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useRef, useState, useCallback } from 'react';
+import { Alert } from 'react-native';
 import Constants from 'expo-constants';
 
 // Owns the actual LiveKit Room connection at the app root, above navigation —
@@ -64,12 +65,13 @@ export function LiveRoomProvider({ children }: { children: React.ReactNode }) {
         // eslint-disable-next-line @typescript-eslint/no-var-requires
         const livekitReactNative = require('@livekit/react-native');
         livekitReactNative.registerGlobals();
+        await livekitReactNative.AudioSession.startAudioSession();
         // eslint-disable-next-line @typescript-eslint/no-var-requires
         const { Room, RoomEvent } = require('livekit-client');
         const room = new Room();
         roomInstanceRef.current = room;
         room.on(RoomEvent.Connected, () => setActiveRoom((prev) => (prev ? { ...prev, connected: true } : prev)));
-        room.on(RoomEvent.Disconnected, () => setActiveRoom((prev) => (prev ? { ...prev, connected: false } : prev)));
+        room.on(RoomEvent.Disconnected, () => setActiveRoom((prev) => (prev ? { ...prev, connected: false, micEnabled: false } : prev)));
         room.on(RoomEvent.ActiveSpeakersChanged, (speakers: any[]) =>
           setActiveRoom((prev) => (prev ? { ...prev, activeSpeakers: speakers.map((s) => s.identity) } : prev)),
         );
@@ -85,11 +87,22 @@ export function LiveRoomProvider({ children }: { children: React.ReactNode }) {
     roomInstanceRef.current?.disconnect();
     roomInstanceRef.current = null;
     setActiveRoom(null);
-  }, []);
+    if (!isExpoGo) {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      require('@livekit/react-native').AudioSession.stopAudioSession().catch(() => undefined);
+    }
+  }, [isExpoGo]);
 
   const setMicEnabled = useCallback(async (enabled: boolean) => {
-    await roomInstanceRef.current?.localParticipant?.setMicrophoneEnabled(enabled);
-    setActiveRoom((prev) => (prev ? { ...prev, micEnabled: enabled } : prev));
+    const participant = roomInstanceRef.current?.localParticipant;
+    if (!participant) return;
+    try {
+      await participant.setMicrophoneEnabled(enabled);
+    } catch {
+      Alert.alert("Couldn't turn on your microphone", 'Check that PrayerHubApp is allowed to use the microphone, and that you are a speaker in this room.');
+    }
+    // Always show what the microphone is really doing, not what was asked for.
+    setActiveRoom((prev) => (prev ? { ...prev, micEnabled: participant.isMicrophoneEnabled } : prev));
   }, []);
 
   return (

@@ -9,6 +9,7 @@ import { useCurrentUser } from '../api/users';
 import { useUnreadNotificationCount } from '../api/notifications';
 import { colors, type, space, radius, shadow } from '../theme';
 import FadeInView from '../components/FadeInView';
+import { features } from '../config/features';
 import FlameMark from '../components/FlameMark';
 
 // Home carries the "dusk-to-dawn" rhythm from the landing page into the app:
@@ -140,7 +141,9 @@ export default function HomeScreen() {
           <View style={styles.linkGrid}>
             <LinkTile icon="💬" label="Feed" onPress={() => navigation.navigate('Feed')} />
             <LinkTile icon="✨" label="Testimonies" onPress={() => navigation.navigate('Testimonies')} />
-            <LinkTile icon="🕊️" label="Assistant" onPress={() => navigation.navigate('Assistant')} />
+            {features.assistant && (
+              <LinkTile icon="🕊️" label="Assistant" onPress={() => navigation.navigate('Assistant')} />
+            )}
           </View>
         </FadeInView>
       </ScrollView>

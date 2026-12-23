@@ -1,6 +1,7 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pool } from 'pg';
 import { PG_POOL } from '../database/database.module';
+import { notBlocked } from '../common/block-filter';
 import { CreatePostDto, CreateCommentDto } from './dto';
 import { EmbeddingIndexerService } from '../embeddings/embedding-indexer.service';
 
@@ -15,6 +16,7 @@ const VISIBILITY_CLAUSE = `
     or (p.visibility = 'group' and p.group_id is not null and exists (
           select 1 from group_members gm where gm.group_id = p.group_id and gm.user_id = $1))
   )
+  and ${notBlocked('$1', 'p.user_id')}
 `;
 
 @Injectable()
@@ -97,8 +99,9 @@ export class PostsService {
     const result = await this.db.query(
       `select c.*, u.username, u.display_name, u.avatar_url from post_comments c
        join users u on u.id = c.user_id
-       where c.post_id = $1 and c.deleted_at is null order by c.created_at asc`,
-      [id],
+       where c.post_id = $1 and c.deleted_at is null and ${notBlocked('$2', 'c.user_id')}
+       order by c.created_at asc`,
+      [id, userId],
     );
     return result.rows;
   }

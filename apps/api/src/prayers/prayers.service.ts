@@ -1,6 +1,7 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pool } from 'pg';
 import { PG_POOL } from '../database/database.module';
+import { notBlocked } from '../common/block-filter';
 import { CreatePrayerRequestDto, UpdatePrayerRequestDto, CreateCommentDto } from './dto';
 import { EmbeddingIndexerService } from '../embeddings/embedding-indexer.service';
 
@@ -17,6 +18,7 @@ const VISIBILITY_CLAUSE = `
           select 1 from group_members gm where gm.group_id = pr.group_id and gm.user_id = $1))
     or pr.user_id = $1
   )
+  and ${notBlocked('$1', 'pr.user_id')}
 `;
 
 @Injectable()
@@ -147,9 +149,9 @@ export class PrayersService {
       `select c.*, u.username, u.display_name, u.avatar_url
        from prayer_comments c
        join users u on u.id = c.user_id
-       where c.prayer_request_id = $1 and c.deleted_at is null
+       where c.prayer_request_id = $1 and c.deleted_at is null and ${notBlocked('$2', 'c.user_id')}
        order by c.created_at asc`,
-      [id],
+      [id, userId],
     );
     return result.rows;
   }

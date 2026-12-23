@@ -4,6 +4,7 @@ import { useTestimonies, useReactToTestimony } from '../api/social';
 import { colors, type, space, radius, shadow } from '../theme';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
+import ContentMenu from '../components/ContentMenu';
 
 export default function TestimoniesScreen() {
   const { data: testimonies, isLoading } = useTestimonies();
@@ -24,7 +25,10 @@ export default function TestimoniesScreen() {
           renderItem={({ item, index }: any) => (
             <FadeInView delay={Math.min(index, 6) * 40}>
               <View style={styles.card}>
-                <Text style={styles.categoryBadge}>{item.category}</Text>
+                <View style={styles.cardTop}>
+                  <Text style={styles.categoryBadge}>{item.category}</Text>
+                  <ContentMenu targetType="testimony" targetId={item.id} author={item.author} label="testimony" />
+                </View>
                 <Text style={styles.cardAuthor}>{item.author.displayName}</Text>
                 {!!item.body && <Text style={styles.cardBody}>{item.body}</Text>}
                 <TouchableOpacity
@@ -55,6 +59,7 @@ const styles = StyleSheet.create({
   headerSubtitle: { color: colors.mutedText, paddingHorizontal: space.lg, marginTop: 2, fontSize: type.size.sm },
   loadingState: { alignItems: 'center', marginTop: 60 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, marginBottom: space.md, borderWidth: 1, borderColor: colors.cardBorder, ...shadow.card },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   categoryBadge: { alignSelf: 'flex-start', backgroundColor: colors.parchment, color: colors.indigo, fontSize: 11, fontWeight: '700', paddingHorizontal: space.sm, paddingVertical: 3, borderRadius: radius.sm, marginBottom: space.sm, textTransform: 'uppercase' },
   cardAuthor: { color: colors.mutedText, fontSize: type.size.xs, marginBottom: space.sm },
   cardBody: { color: colors.text, marginBottom: space.sm, lineHeight: type.size.base * type.lineHeight.normal },

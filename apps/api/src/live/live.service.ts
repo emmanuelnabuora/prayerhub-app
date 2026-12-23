@@ -1,6 +1,7 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pool } from 'pg';
 import { PG_POOL } from '../database/database.module';
+import { notBlocked } from '../common/block-filter';
 import { SfuProvider } from './sfu.provider';
 import { CreateRoomDto, RoomRoleChangeDto } from './dto';
 import { randomUUID } from 'crypto';
@@ -20,15 +21,16 @@ export class LiveRoomsService {
     private readonly notifications: NotificationsService,
   ) {}
 
-  async list() {
+  async list(userId: string) {
     const result = await this.db.query(
       `select lr.*, u.username as host_username, u.display_name as host_display_name,
               (select count(*) from room_participants rp
                  where rp.room_id = lr.id and rp.left_at is null) as listener_count
        from live_rooms lr
        join users u on u.id = lr.host_id
-       where lr.status in ('live','scheduled')
+       where lr.status in ('live','scheduled') and ${notBlocked('$1', 'lr.host_id')}
        order by (lr.status = 'live') desc, coalesce(lr.started_at, lr.scheduled_for) asc`,
+      [userId],
     );
     return result.rows.map(this.serializeRoom);
   }
@@ -150,8 +152,14 @@ export class LiveRoomsService {
     );
     await this.logEvent(roomId, actorId, dto.targetUserId, 'promoted', { role: dto.role });
 
-    if (dto.role === 'listener') {
-      await this.sfu.muteParticipant(room.rows[0].sfu_room_name, dto.targetUserId, true);
+    // The person is already connected with a token minted for their old role, so
+    // the audio server has to be told too. Without this a promoted listener could
+    // never speak, and a demoted speaker could keep talking.
+    try {
+      await this.sfu.setCanPublish(room.rows[0].sfu_room_name, dto.targetUserId, dto.role !== 'listener');
+    } catch (err: any) {
+      // Not connected right now: their next token is minted from the saved role.
+      if (err?.code !== 'not_found' && err?.status !== 404) throw err;
     }
     return { success: true };
   }
