@@ -1,11 +1,9 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from './client';
+import { usePagedList } from './paged';
 
 export function usePrayerFeed() {
-  return useQuery({
-    queryKey: ['prayers', 'feed'],
-    queryFn: async () => (await api.get('/prayers')).data,
-  });
+  return usePagedList(['prayers', 'feed'], '/prayers');
 }
 
 export function useCreatePrayerRequest() {

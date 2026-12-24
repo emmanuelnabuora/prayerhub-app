@@ -16,6 +16,8 @@ function describeNotification(n: { type: string; payload: any }): string {
       return 'You have a new follower';
     case 'room_live':
       return `${n.payload?.title ?? 'A room you follow'} just went live 🔴`;
+    case 'group_join_requested':
+      return `${n.payload?.requestedByName ?? 'Someone'} asked to join ${n.payload?.groupName ?? 'your group'}`;
     case 'group_join_approved':
       return `You were approved to join ${n.payload?.groupName ?? 'a group'}`;
     case 'testimony_encouragement':
@@ -25,7 +27,15 @@ function describeNotification(n: { type: string; payload: any }): string {
   }
 }
 
-export default function NotificationsScreen() {
+// Where tapping a notification should take you, if anywhere.
+function openNotification(n: { type: string; payload: any }, navigation: any) {
+  const groupId = n.payload?.groupId;
+  if (!groupId) return;
+  const screen = { group_join_requested: 'ManageGroup', group_join_approved: 'GroupDetail' }[n.type];
+  if (screen) navigation.getParent()?.navigate('Community', { screen, params: { groupId }, initial: false });
+}
+
+export default function NotificationsScreen({ navigation }: any) {
   const { data: notifications, isLoading } = useNotifications();
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
@@ -57,7 +67,10 @@ export default function NotificationsScreen() {
           renderItem={({ item }: any) => (
             <TouchableOpacity
               style={[styles.card, !item.readAt && styles.cardUnread]}
-              onPress={() => !item.readAt && markRead.mutate(item.id)}
+              onPress={() => {
+                if (!item.readAt) markRead.mutate(item.id);
+                openNotification(item, navigation);
+              }}
               accessibilityRole="button"
               accessibilityLabel={describeNotification(item)}
             >

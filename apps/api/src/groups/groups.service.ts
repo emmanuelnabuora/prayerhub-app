@@ -1,4 +1,5 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { randomInt } from 'crypto';
 import { Pool } from 'pg';
 import { PG_POOL } from '../database/database.module';
 import { notBlocked } from '../common/block-filter';
@@ -13,16 +14,26 @@ const DISCOVERY_CLAUSE = `
      select 1 from group_members gm where gm.group_id = g.id and gm.user_id = $1))
 `;
 
+// Invite codes avoid letters and numbers that look alike (0/O, 1/I/L).
+const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export function newInviteCode(): string {
+  return Array.from({ length: 10 }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join('');
+}
+export function inviteUrl(code: string): string {
+  return `https://prayerhub.io/join/?code=${code}`;
+}
+const DEAD_LINK = 'This invite link no longer works. Ask the group leader for a new one.';
+
 @Injectable()
 export class GroupsService {
   constructor(@Inject(PG_POOL) private readonly db: Pool, private readonly notifications: NotificationsService) {}
 
   async create(userId: string, dto: CreateGroupDto) {
     const result = await this.db.query(
-      `insert into groups (name, description, cover_image_url, visibility, group_type, owner_id)
-       values ($1, $2, $3, $4, $5, $6) returning *`,
+      `insert into groups (name, description, cover_image_url, visibility, group_type, owner_id, invite_code)
+       values ($1, $2, $3, $4, $5, $6, $7) returning *`,
       [dto.name, dto.description ?? null, dto.coverImageUrl ?? null, dto.visibility,
-       dto.groupType ?? 'prayer', userId],
+       dto.groupType ?? 'prayer', userId, newInviteCode()],
     );
     const group = result.rows[0];
     await this.db.query(
@@ -67,7 +78,10 @@ export class GroupsService {
       `select g.*, u.display_name as owner_name,
               (select count(*) from group_members gm where gm.group_id = g.id) as member_count,
               exists(select 1 from group_members gm where gm.group_id = g.id and gm.user_id = $1) as is_member,
-              (select role from group_members gm where gm.group_id = g.id and gm.user_id = $1) as viewer_role
+              (select role from group_members gm where gm.group_id = g.id and gm.user_id = $1) as viewer_role,
+              (select count(*) from group_invites gi join users ru on ru.id = gi.invited_user_id
+                 where gi.group_id = g.id and gi.status = 'pending' and gi.invited_by = gi.invited_user_id
+                   and ru.deleted_at is null and ru.suspended_at is null) as pending_requests
        from groups g join users u on u.id = g.owner_id
        where g.id = $2 and g.deleted_at is null and ${DISCOVERY_CLAUSE}`,
       [userId, id],
@@ -83,16 +97,138 @@ export class GroupsService {
          cover_image_url = coalesce($4, cover_image_url), visibility = coalesce($5, visibility),
          updated_at = now()
        where id = $1`,
-      [id, dto.name, dto.description, dto.coverImageUrl, dto.visibility],
+      [id, dto.name?.trim(), dto.description, dto.coverImageUrl, dto.visibility],
     );
     return this.findOne(id, userId);
+  }
+
+  // Closes the group for everyone. One statement, so it can't stop half way.
+  // Memberships go too, which is what hides the group's prayers and discussion.
+  async remove(id: string, userId: string) {
+    await this.assertLeader(id, userId);
+    await this.db.query(
+      `with closed as (
+         update groups set deleted_at = now(), invite_code = null where id = $1 and deleted_at is null returning id
+       ), members as (
+         delete from group_members where group_id in (select id from closed)
+       )
+       update group_invites set status = 'revoked'
+        where status = 'pending' and group_id in (select id from closed)`,
+      [id],
+    );
+    return { success: true };
+  }
+
+  // Anyone in a public group can share its link. Other groups: leaders and moderators.
+  async inviteLink(id: string, userId: string) {
+    const group = await this.findOne(id, userId);
+    if (!group.isMember) throw new ForbiddenException('Not a member of that group');
+    if (group.visibility !== 'public') await this.assertModerator(id, userId);
+    const result = await this.db.query(
+      `update groups set invite_code = coalesce(invite_code, $2) where id = $1 returning invite_code`,
+      [id, newInviteCode()],
+    );
+    return { code: result.rows[0].invite_code, url: inviteUrl(result.rows[0].invite_code) };
+  }
+
+  async resetInviteLink(id: string, userId: string) {
+    await this.assertModerator(id, userId);
+    const code = newInviteCode();
+    await this.db.query('update groups set invite_code = $2 where id = $1 and deleted_at is null', [id, code]);
+    return { code, url: inviteUrl(code) };
+  }
+
+  // What someone with a link sees before joining. Private groups can't be found
+  // any other way, so this shows only what is needed to decide.
+  async previewInvite(code: string, userId: string) {
+    const group = await this.findByCode(code, userId);
+    const pending = await this.pendingRequest(group.id, userId);
+    return {
+      id: group.id, name: group.name, description: group.description, groupType: group.group_type,
+      visibility: group.visibility, memberCount: Number(group.member_count),
+      isMember: Boolean(group.is_member), requestPending: Boolean(pending.rowCount),
+    };
+  }
+
+  // Private groups still need the leader's yes. A link to any other group joins straight away.
+  async joinByCode(code: string, userId: string) {
+    const group = await this.findByCode(code, userId);
+    if (group.is_member) return { status: 'joined', groupId: group.id };
+    if (group.visibility === 'private') {
+      await this.requestToJoin(group.id, group.name, userId);
+      return { status: 'pending_approval', groupId: group.id };
+    }
+    await this.db.query(
+      `insert into group_members (group_id, user_id, role) values ($1, $2, 'member') on conflict do nothing`,
+      [group.id, userId],
+    );
+    await this.db.query(
+      `update group_invites set status = 'accepted' where group_id = $1 and invited_user_id = $2 and status = 'pending'`,
+      [group.id, userId],
+    );
+    return { status: 'joined', groupId: group.id };
+  }
+
+  async listJoinRequests(id: string, userId: string) {
+    await this.assertModerator(id, userId);
+    const result = await this.db.query(
+      `select gi.id, gi.created_at as "createdAt", u.id as "userId", u.username,
+              u.display_name as "displayName", u.avatar_url as "avatarUrl"
+       from group_invites gi join users u on u.id = gi.invited_user_id
+       where gi.group_id = $1 and gi.status = 'pending' and gi.invited_by = gi.invited_user_id
+         and u.deleted_at is null and u.suspended_at is null
+       order by gi.created_at asc`,
+      [id],
+    );
+    return result.rows;
+  }
+
+  private async findByCode(code: string, userId: string) {
+    const result = await this.db.query(
+      `select g.*, (select count(*) from group_members gm where gm.group_id = g.id) as member_count,
+              exists(select 1 from group_members gm where gm.group_id = g.id and gm.user_id = $2) as is_member
+       from groups g
+       where g.invite_code = upper($1) and g.deleted_at is null and ${notBlocked('$2', 'g.owner_id')}`,
+      [code.trim(), userId],
+    );
+    if (!result.rowCount) throw new NotFoundException(DEAD_LINK);
+    return result.rows[0];
+  }
+
+  private pendingRequest(groupId: string, userId: string) {
+    return this.db.query(
+      `select 1 from group_invites
+       where group_id = $1 and invited_user_id = $2 and invited_by = $2 and status = 'pending'`,
+      [groupId, userId],
+    );
+  }
+
+  private async requestToJoin(groupId: string, groupName: string, userId: string) {
+    const created = await this.db.query(
+      `insert into group_invites (group_id, invited_user_id, invited_by, status)
+       select $1::uuid, $2::uuid, $2::uuid, 'pending'
+       where not exists (select 1 from group_invites
+         where group_id = $1 and invited_user_id = $2 and invited_by = $2 and status = 'pending')
+       returning id`,
+      [groupId, userId],
+    );
+    if (!created.rowCount) return; // Asked already: don't notify the leaders twice.
+    const person = await this.db.query('select display_name from users where id = $1', [userId]);
+    const leaders = await this.db.query(
+      `select user_id from group_members where group_id = $1 and role in ('leader', 'moderator')`, [groupId],
+    );
+    for (const leader of leaders.rows) {
+      await this.notifications.create(leader.user_id, 'group_join_requested', {
+        groupId, groupName, requestedBy: userId, requestedByName: person.rows[0]?.display_name,
+      });
+    }
   }
 
   // Public groups: instant join. Private/invite-only: creates a pending self-request
   // that a leader must approve (see approveJoinRequest). This keeps one consistent
   // table (group_invites) for both leader-issued invites and member-issued requests.
   async join(id: string, userId: string) {
-    const group = await this.db.query('select visibility from groups where id = $1 and deleted_at is null', [id]);
+    const group = await this.db.query('select name, visibility from groups where id = $1 and deleted_at is null', [id]);
     if (!group.rowCount) throw new NotFoundException('Group not found');
 
     const existing = await this.db.query(
@@ -108,12 +244,7 @@ export class GroupsService {
       return { status: 'joined' };
     }
 
-    await this.db.query(
-      `insert into group_invites (group_id, invited_user_id, invited_by, status)
-       values ($1, $2, $2, 'pending')
-       on conflict do nothing`,
-      [id, userId],
-    );
+    await this.requestToJoin(id, group.rows[0].name, userId);
     return { status: 'pending_approval' };
   }
 
@@ -128,7 +259,7 @@ export class GroupsService {
         [id, userId],
       );
       if (!otherLeaders.rowCount) {
-        throw new ForbiddenException('Assign another leader before leaving — a group cannot be leaderless');
+        throw new ForbiddenException('Make someone else a leader before you leave, or delete the group');
       }
     }
     await this.db.query('delete from group_members where group_id = $1 and user_id = $2', [id, userId]);
@@ -174,6 +305,7 @@ export class GroupsService {
     const row = invite.rows[0];
     if (row.invited_by !== row.invited_user_id) throw new ForbiddenException('Not a self-request');
     await this.assertModerator(row.group_id, actorId);
+    if (row.status !== 'pending') throw new ConflictException('This request was already answered');
 
     await this.db.query('update group_invites set status = $2 where id = $1',
       [inviteId, approve ? 'accepted' : 'declined']);
@@ -206,6 +338,7 @@ export class GroupsService {
 
   async changeMemberRole(id: string, actorId: string, targetUserId: string, dto: ChangeMemberRoleDto) {
     await this.assertLeader(id, actorId);
+    if (targetUserId === actorId) throw new ForbiddenException('Ask another leader to change your role');
     await this.db.query(
       'update group_members set role = $3 where group_id = $1 and user_id = $2',
       [id, targetUserId, dto.role],
@@ -215,6 +348,10 @@ export class GroupsService {
 
   async removeMember(id: string, actorId: string, targetUserId: string) {
     await this.assertModerator(id, actorId);
+    const target = await this.db.query(
+      'select role from group_members where group_id = $1 and user_id = $2', [id, targetUserId],
+    );
+    if (target.rows[0]?.role === 'leader') await this.assertLeader(id, actorId);
     await this.db.query('delete from group_members where group_id = $1 and user_id = $2', [id, targetUserId]);
     return { success: true };
   }
@@ -284,6 +421,7 @@ export class GroupsService {
       memberCount: Number(row.member_count ?? 0),
       isMember: Boolean(row.is_member),
       viewerRole: row.viewer_role ?? null,
+      pendingRequests: row.viewer_role === 'leader' || row.viewer_role === 'moderator' ? Number(row.pending_requests ?? 0) : 0,
       recurringSchedule: row.recurring_schedule ?? null,
       createdAt: row.created_at,
     };

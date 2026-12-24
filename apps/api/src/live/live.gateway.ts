@@ -33,6 +33,9 @@ export class LiveGateway implements OnGatewayConnection, OnGatewayDisconnect {
   async handleDisconnect(socket: Socket) {
     const roomId = socket.data.roomId;
     if (roomId && socket.data.userId) {
+      // Reconnecting can open the new connection before the old one is noticed as gone.
+      const others = await this.server.in(roomId).fetchSockets();
+      if (others.some((s) => s.id !== socket.id && s.data.userId === socket.data.userId)) return;
       this.server.to(roomId).emit('participant_left', { userId: socket.data.userId });
       try {
         await this.liveRooms.handleParticipantDisconnect(roomId, socket.data.userId);
@@ -43,9 +46,16 @@ export class LiveGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage('join_room')
-  onJoinRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: { roomId: string }) {
+  async onJoinRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: { roomId: string }) {
     socket.join(data.roomId);
     socket.data.roomId = data.roomId;
+    if (socket.data.userId) {
+      try {
+        await this.liveRooms.handleParticipantReturn(data.roomId, socket.data.userId);
+      } catch (err) {
+        this.logger.warn(`Failed to process return to room ${data.roomId}: ${err}`);
+      }
+    }
     this.server.to(data.roomId).emit('participant_joined', {
       userId: socket.data.userId, username: socket.data.username,
     });

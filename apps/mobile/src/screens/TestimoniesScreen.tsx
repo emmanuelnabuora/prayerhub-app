@@ -1,13 +1,14 @@
 import React from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { useTestimonies, useReactToTestimony } from '../api/social';
 import { colors, type, space, radius, shadow } from '../theme';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
+import Avatar from '../components/Avatar';
 import ContentMenu from '../components/ContentMenu';
 
 export default function TestimoniesScreen() {
-  const { data: testimonies, isLoading } = useTestimonies();
+  const { data: testimonies, isLoading, isFetchingNextPage, listProps } = useTestimonies();
   const react = useReactToTestimony();
 
   return (
@@ -19,7 +20,9 @@ export default function TestimoniesScreen() {
         <View style={styles.loadingState}><FlameMark /></View>
       ) : (
         <FlatList
+          {...listProps}
           data={testimonies}
+          ListFooterComponent={isFetchingNextPage ? <ActivityIndicator color={colors.flame} /> : null}
           keyExtractor={(item: any) => item.id}
           contentContainerStyle={{ padding: space.lg }}
           renderItem={({ item, index }: any) => (
@@ -29,7 +32,10 @@ export default function TestimoniesScreen() {
                   <Text style={styles.categoryBadge}>{item.category}</Text>
                   <ContentMenu targetType="testimony" targetId={item.id} author={item.author} label="testimony" />
                 </View>
-                <Text style={styles.cardAuthor}>{item.author.displayName}</Text>
+                <View style={styles.authorRow}>
+                  <Avatar value={item.author.avatarUrl} name={item.author.displayName} size={28} />
+                  <Text style={styles.cardAuthor} numberOfLines={1}>{item.author.displayName}</Text>
+                </View>
                 {!!item.body && <Text style={styles.cardBody}>{item.body}</Text>}
                 <TouchableOpacity
                   onPress={() => react.mutate({ testimonyId: item.id, type: 'amen' })}
@@ -61,7 +67,8 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, marginBottom: space.md, borderWidth: 1, borderColor: colors.cardBorder, ...shadow.card },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   categoryBadge: { alignSelf: 'flex-start', backgroundColor: colors.parchment, color: colors.indigo, fontSize: 11, fontWeight: '700', paddingHorizontal: space.sm, paddingVertical: 3, borderRadius: radius.sm, marginBottom: space.sm, textTransform: 'uppercase' },
-  cardAuthor: { color: colors.mutedText, fontSize: type.size.xs, marginBottom: space.sm },
+  authorRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.sm },
+  cardAuthor: { flexShrink: 1, color: colors.mutedText, fontSize: type.size.sm, fontWeight: '600' },
   cardBody: { color: colors.text, marginBottom: space.sm, lineHeight: type.size.base * type.lineHeight.normal },
   reactionButton: { color: colors.indigo, fontWeight: '700' },
   emptyState: { alignItems: 'center', marginTop: 60, paddingHorizontal: space.xl },

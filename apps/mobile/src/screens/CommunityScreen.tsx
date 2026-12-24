@@ -5,6 +5,9 @@ import { colors, type, space, radius, shadow } from '../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
+import VisibilityPicker from '../components/VisibilityPicker';
+import { GroupVisibility, groupTypeLabel, memberCountLabel, visibilityLabel } from '../config/groups';
+import { errorText } from '../api/errors';
 
 export default function CommunityScreen({ navigation }: any) {
   const [tab, setTab] = useState<'mine' | 'discover'>('mine');
@@ -37,6 +40,16 @@ export default function CommunityScreen({ navigation }: any) {
         accessibilityLabel="Browse churches and ministries"
       >
         <Text style={styles.orgLinkText}>⛪ Churches & Ministries</Text>
+        <Text style={styles.orgLinkChevron}>›</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.orgLinkCard}
+        onPress={() => navigation.navigate('JoinGroup')}
+        accessibilityRole="button"
+        accessibilityLabel="Join a group with an invite link"
+      >
+        <Text style={styles.orgLinkText}>🔗 Have an invite link?</Text>
         <Text style={styles.orgLinkChevron}>›</Text>
       </TouchableOpacity>
 
@@ -74,9 +87,9 @@ export default function CommunityScreen({ navigation }: any) {
                 accessibilityRole="button"
                 accessibilityLabel={`${item.name}, ${item.groupType.replace('_', ' ')}, ${item.memberCount} members`}
               >
-                <Text style={styles.cardType}>{item.groupType.replace('_', ' ')}</Text>
+                <Text style={styles.cardType}>{groupTypeLabel(item.groupType)}</Text>
                 <Text style={styles.cardTitle} maxFontSizeMultiplier={1.3}>{item.name}</Text>
-                <Text style={styles.cardMeta}>{item.memberCount} members · {item.visibility}</Text>
+                <Text style={styles.cardMeta}>{memberCountLabel(item.memberCount)} · {visibilityLabel(item.visibility)}</Text>
                 {!item.isMember && (
                   <TouchableOpacity
                     style={styles.joinButton}
@@ -96,14 +109,14 @@ export default function CommunityScreen({ navigation }: any) {
             <View style={styles.emptyState}>
               <FlameMark size={32} />
               <Text style={styles.emptyText}>
-                {tab === 'mine' ? "You haven't joined any groups yet — check Discover." : 'No groups to discover yet.'}
+                {tab === 'mine' ? "You haven't joined any groups yet. Look in Discover, or start your own." : 'No groups to discover yet.'}
               </Text>
             </View>
           }
         />
       )}
 
-      <NewGroupModal visible={modalVisible} onClose={() => setModalVisible(false)} onCreated={(id) => navigation.navigate('GroupDetail', { groupId: id })} />
+      <NewGroupModal visible={modalVisible} onClose={() => setModalVisible(false)} onCreated={(id) => navigation.navigate('GroupDetail', { groupId: id, justCreated: true })} />
     </View>
   );
 }
@@ -112,7 +125,7 @@ function NewGroupModal({ visible, onClose, onCreated }: { visible: boolean; onCl
   const insets = useSafeAreaInsets();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [visibility, setVisibility] = useState<'public' | 'private' | 'invite_only'>('public');
+  const [visibility, setVisibility] = useState<GroupVisibility>('public');
   const [groupType, setGroupType] = useState<'prayer' | 'cell' | 'bible_study'>('prayer');
   const createGroup = useCreateGroup();
 
@@ -141,23 +154,11 @@ function NewGroupModal({ visible, onClose, onCreated }: { visible: boolean; onCl
                 accessibilityRole="radio"
                 accessibilityState={{ selected: groupType === t }}
               >
-                <Text style={groupType === t ? styles.visibilityTextActive : styles.visibilityText}>{t.replace("_", " ")}</Text>
+                <Text style={groupType === t ? styles.visibilityTextActive : styles.visibilityText}>{groupTypeLabel(t)}</Text>
               </TouchableOpacity>
             ))}
           </View>
-          <View style={styles.visibilityRow}>
-            {(['public', 'private', 'invite_only'] as const).map((v) => (
-              <TouchableOpacity
-                key={v}
-                style={[styles.visibilityChip, visibility === v && styles.visibilityChipActive]}
-                onPress={() => setVisibility(v)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: visibility === v }}
-              >
-                <Text style={visibility === v ? styles.visibilityTextActive : styles.visibilityText}>{v.replace('_', ' ')}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <VisibilityPicker value={visibility} onChange={setVisibility} />
           <TouchableOpacity style={styles.submitButton} onPress={submit} disabled={createGroup.isPending} accessibilityRole="button" accessibilityLabel="Create group">
             {createGroup.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitButtonText}>Create Group</Text>}
           </TouchableOpacity>

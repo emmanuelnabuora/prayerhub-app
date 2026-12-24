@@ -66,7 +66,7 @@ export class PrayersService {
        from prayer_requests pr
        join users u on u.id = pr.user_id
        where pr.deleted_at is null and ${VISIBILITY_CLAUSE}
-       order by pr.created_at desc
+       order by pr.created_at desc, pr.id desc
        limit $2 offset $3`,
       [userId, limit, offset],
     );

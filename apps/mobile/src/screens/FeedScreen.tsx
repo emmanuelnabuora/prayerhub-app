@@ -5,10 +5,11 @@ import { colors, type, space, radius, shadow } from '../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
+import Avatar from '../components/Avatar';
 import ContentMenu from '../components/ContentMenu';
 
 export default function FeedScreen() {
-  const { data: posts, isLoading } = useFeed();
+  const { data: posts, isLoading, isFetchingNextPage, listProps } = useFeed();
   const react = useReactToPost();
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -25,14 +26,19 @@ export default function FeedScreen() {
         <View style={styles.loadingState}><FlameMark /></View>
       ) : (
         <FlatList
+          {...listProps}
           data={posts}
+          ListFooterComponent={isFetchingNextPage ? <ActivityIndicator color={colors.flame} /> : null}
           keyExtractor={(item: any) => item.id}
           contentContainerStyle={{ padding: space.lg }}
           renderItem={({ item, index }: any) => (
             <FadeInView delay={Math.min(index, 6) * 40}>
               <View style={styles.card}>
                 <View style={styles.cardTop}>
-                  <Text style={styles.cardAuthor}>{item.author.displayName}</Text>
+                  <View style={styles.authorRow}>
+                    <Avatar value={item.author.avatarUrl} name={item.author.displayName} size={28} />
+                    <Text style={styles.cardAuthor} numberOfLines={1}>{item.author.displayName}</Text>
+                  </View>
                   <ContentMenu targetType="post" targetId={item.id} author={item.author} label="post" />
                 </View>
                 {item.type === 'scripture' && <Text style={styles.scriptureRef}>{item.scriptureReference}</Text>}
@@ -134,7 +140,8 @@ const styles = StyleSheet.create({
   loadingState: { alignItems: 'center', marginTop: 60 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, marginBottom: space.md, borderWidth: 1, borderColor: colors.cardBorder, ...shadow.card },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  cardAuthor: { color: colors.mutedText, fontSize: type.size.xs, marginBottom: 4 },
+  authorRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.sm },
+  cardAuthor: { flexShrink: 1, color: colors.mutedText, fontSize: type.size.sm, fontWeight: '600' },
   scriptureRef: { color: colors.flameDeep, fontWeight: '700', marginBottom: 4 },
   cardBody: { color: colors.text, marginBottom: space.sm, lineHeight: type.size.base * type.lineHeight.normal },
   audioChip: { backgroundColor: colors.parchment, borderRadius: radius.sm, padding: space.sm, marginBottom: space.sm, alignSelf: 'flex-start' },

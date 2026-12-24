@@ -1,4 +1,4 @@
-import { IsArray, IsIn, IsOptional, IsString, IsUUID, MaxLength, ValidateNested } from 'class-validator';
+import { IsArray, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
 const VISIBILITIES = ['public', 'private', 'invite_only'] as const;
@@ -14,7 +14,7 @@ export class CreateGroupDto {
 }
 
 export class UpdateGroupDto {
-  @IsOptional() @IsString() @MaxLength(80) name?: string;
+  @IsOptional() @Matches(/\S/, { message: 'Please enter a group name' }) @MaxLength(80) name?: string;
   @IsOptional() @IsString() @MaxLength(1000) description?: string;
   @IsOptional() @IsString() coverImageUrl?: string;
   @IsOptional() @IsIn(VISIBILITIES) visibility?: (typeof VISIBILITIES)[number];

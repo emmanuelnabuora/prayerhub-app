@@ -15,6 +15,7 @@ import { useCurrentUser } from './src/api/users';
 import RootNavigator from './src/navigation/RootNavigator';
 import LoginScreen from './src/screens/LoginScreen';
 import OnboardingScreen from './src/screens/OnboardingScreen';
+import { useInviteLinks } from './src/invites/inviteLinks';
 import { LiveRoomProvider } from './src/live/LiveRoomContext';
 
 SplashScreen.preventAutoHideAsync();
@@ -55,6 +56,7 @@ function AppContent() {
 }
 
 export default function App() {
+  useInviteLinks();
   const [fontsLoaded] = useFonts({
     Fraunces_600SemiBold,
     Fraunces_500Medium_Italic,

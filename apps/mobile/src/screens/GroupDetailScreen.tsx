@@ -7,15 +7,20 @@ import { colors, type, space, radius, shadow } from '../theme';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
 import ContentMenu from '../components/ContentMenu';
+import GroupActions from '../components/GroupActions';
+import GroupMemberRow from '../components/GroupMemberRow';
+import Avatar from '../components/Avatar';
+import { groupTypeLabel, memberCountLabel, visibilityLabel } from '../config/groups';
+import { errorText } from '../api/errors';
 
 const DAY_LABELS: Record<string, string> = { MO: 'Mon', TU: 'Tue', WE: 'Wed', TH: 'Thu', FR: 'Fri', SA: 'Sat', SU: 'Sun' };
 const BIBLE_STUDY_TABS = ['About', 'Discussion', 'Resources', 'Members'] as const;
 type BibleStudyTab = (typeof BIBLE_STUDY_TABS)[number];
 
 export default function GroupDetailScreen({ route, navigation }: any) {
-  const { groupId } = route.params;
+  const { groupId, justCreated } = route.params;
   const insets = useSafeAreaInsets();
-  const { data: group, isLoading } = useGroup(groupId);
+  const { data: group, isLoading, error } = useGroup(groupId);
   const { data: members } = useGroupMembers(groupId);
   const joinGroup = useJoinGroup();
   const createPrayer = useCreatePrayerRequest();
@@ -25,6 +30,16 @@ export default function GroupDetailScreen({ route, navigation }: any) {
 
   const isBibleStudy = group?.groupType === 'bible_study';
 
+  if (!group && error) {
+    return (
+      <View style={styles.loadingRoot}>
+        <Text style={styles.emptyTabText}>{errorText(error)}</Text>
+        <TouchableOpacity style={styles.backLink} onPress={() => navigation.goBack()} accessibilityRole="button">
+          <Text style={styles.backLinkText}>Go back</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
   if (isLoading || !group) {
     return <View style={styles.loadingRoot}><FlameMark size={40} /></View>;
   }
@@ -34,10 +49,11 @@ export default function GroupDetailScreen({ route, navigation }: any) {
       <View style={styles.container}>
         <FadeInView>
           <View style={styles.header}>
-            <Text style={styles.groupType}>{group.groupType.replace('_', ' ')}</Text>
+            <Text style={styles.groupType}>{groupTypeLabel(group.groupType)}</Text>
             <Text style={styles.groupName} maxFontSizeMultiplier={1.3}>{group.name}</Text>
             {!!group.description && <Text style={styles.groupDescription}>{group.description}</Text>}
-            <Text style={styles.groupMeta}>{group.memberCount} members</Text>
+            <Text style={styles.groupMeta}>{memberCountLabel(group.memberCount)} · {visibilityLabel(group.visibility)}</Text>
+            <GroupActions group={group} justCreated={justCreated} />
             {group.recurringSchedule && (
               <View style={styles.scheduleCard}>
                 <Text style={styles.scheduleTitle}>Recurring Meeting</Text>
@@ -76,10 +92,7 @@ export default function GroupDetailScreen({ route, navigation }: any) {
           keyExtractor={(m: any) => m.user_id}
           contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xl }}
           renderItem={({ item }: any) => (
-            <View style={styles.memberRow}>
-              <Text style={styles.memberName}>{item.display_name}</Text>
-              <Text style={styles.memberRole}>{item.role}</Text>
-            </View>
+            <GroupMemberRow member={item} groupId={groupId} viewerRole={group.viewerRole} />
           )}
         />
         <RequestModal
@@ -100,7 +113,8 @@ export default function GroupDetailScreen({ route, navigation }: any) {
         <View style={styles.header}>
           <Text style={styles.groupType}>Bible Study</Text>
           <Text style={styles.groupName} maxFontSizeMultiplier={1.3}>{group.name}</Text>
-          <Text style={styles.groupMeta}>{group.memberCount} members</Text>
+          <Text style={styles.groupMeta}>{memberCountLabel(group.memberCount)} · {visibilityLabel(group.visibility)}</Text>
+          <GroupActions group={group} justCreated={justCreated} />
         </View>
       </FadeInView>
       <View style={styles.tabRow}>
@@ -161,10 +175,7 @@ export default function GroupDetailScreen({ route, navigation }: any) {
           keyExtractor={(m: any) => m.user_id}
           contentContainerStyle={{ padding: space.lg }}
           renderItem={({ item }: any) => (
-            <View style={styles.memberRow}>
-              <Text style={styles.memberName}>{item.display_name}</Text>
-              <Text style={styles.memberRole}>{item.role}</Text>
-            </View>
+            <GroupMemberRow member={item} groupId={groupId} viewerRole={group.viewerRole} />
           )}
         />
       )}
@@ -198,7 +209,10 @@ function DiscussionTab({ groupId, isMember, insets }: { groupId: string; isMembe
         renderItem={({ item }: any) => (
           <View style={styles.discussionCard}>
             <View style={styles.discussionTop}>
-              <Text style={styles.discussionAuthor}>{item.authorName}</Text>
+              <View style={styles.discussionAuthorRow}>
+                <Avatar value={item.authorAvatarUrl} name={item.authorName} size={24} />
+                <Text style={styles.discussionAuthor} numberOfLines={1}>{item.authorName}</Text>
+              </View>
               <ContentMenu
                 targetType="group_post"
                 targetId={item.id}
@@ -212,7 +226,7 @@ function DiscussionTab({ groupId, isMember, insets }: { groupId: string; isMembe
         ListEmptyComponent={
           <View style={styles.emptyTabState}>
             <FlameMark size={28} />
-            <Text style={styles.emptyTabText}>No discussion yet — be the first to share a thought.</Text>
+            <Text style={styles.emptyTabText}>No discussion yet. Be the first to share a thought.</Text>
           </View>
         }
       />
@@ -286,7 +300,7 @@ const styles = StyleSheet.create({
   loadingRoot: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.parchment },
   container: { flex: 1, backgroundColor: colors.parchment },
   header: { paddingTop: 56, paddingHorizontal: space.lg, paddingBottom: space.md },
-  groupType: { color: colors.mutedText, fontSize: type.size.xs, textTransform: 'uppercase' },
+  groupType: { color: colors.flameDeep, fontSize: type.size.sm, fontWeight: '700' },
   groupName: { fontFamily: type.fontFamily.display, fontSize: type.size.xl, color: colors.indigo, marginVertical: 4 },
   groupDescription: { color: colors.text, marginBottom: space.sm, lineHeight: type.size.base * type.lineHeight.normal },
   groupMeta: { color: colors.mutedText, fontSize: type.size.sm, marginBottom: space.md },
@@ -299,9 +313,6 @@ const styles = StyleSheet.create({
   primaryButton: { backgroundColor: colors.indigo, borderRadius: radius.md, padding: space.md, alignItems: 'center' },
   primaryButtonText: { color: '#fff', fontWeight: '700' },
   sectionTitle: { fontFamily: type.fontFamily.display, fontSize: type.size.base, color: colors.indigo, paddingHorizontal: space.lg, marginBottom: space.sm },
-  memberRow: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: colors.card, borderRadius: radius.sm, padding: space.md, marginBottom: space.sm, borderWidth: 1, borderColor: colors.cardBorder },
-  memberName: { color: colors.text },
-  memberRole: { color: colors.mutedText, fontSize: type.size.xs, textTransform: 'uppercase' },
   tabRow: { flexDirection: 'row', paddingHorizontal: space.lg, gap: space.xs, marginBottom: space.sm },
   tabButton: { flex: 1, paddingVertical: space.sm, borderRadius: radius.pill, alignItems: 'center', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder },
   tabButtonActive: { backgroundColor: colors.indigo, borderColor: colors.indigo },
@@ -311,7 +322,10 @@ const styles = StyleSheet.create({
   emptyTabText: { textAlign: 'center', color: colors.mutedText, marginTop: space.md, fontSize: type.size.base },
   discussionCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: space.md, marginBottom: space.sm, borderWidth: 1, borderColor: colors.cardBorder },
   discussionTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  discussionAuthor: { color: colors.mutedText, fontSize: type.size.xs, marginBottom: 4, fontWeight: '600' },
+  discussionAuthorRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: 6 },
+  discussionAuthor: { flexShrink: 1, color: colors.mutedText, fontSize: type.size.sm, fontWeight: '600' },
+  backLink: { padding: space.lg },
+  backLinkText: { color: colors.flameDeep, fontWeight: '700' },
   discussionBody: { color: colors.text, fontSize: type.size.base },
   discussionInputRow: { flexDirection: 'row', alignItems: 'flex-end', padding: space.md, gap: space.sm, borderTopWidth: 1, borderTopColor: colors.divider, backgroundColor: colors.card },
   discussionInput: { flex: 1, borderWidth: 1, borderColor: colors.divider, borderRadius: radius.md, padding: space.sm, maxHeight: 80 },

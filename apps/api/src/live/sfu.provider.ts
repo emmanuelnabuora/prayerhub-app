@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { AccessToken, RoomServiceClient } from 'livekit-server-sdk';
 
+export function isNotFound(err: any): boolean {
+  return err?.code === 'not_found' || err?.status === 404;
+}
+
 // Thin wrapper around the LiveKit server SDK, isolated behind an interface so a
 // different managed SFU (Agora, 100ms) can be swapped in without touching
 // LiveRoomsService — see docs/02-ARCHITECTURE.md section 3 for why we chose a
@@ -46,7 +50,22 @@ export class SfuProvider {
     return this.client.removeParticipant(roomName, userId);
   }
 
+  // Who is really connected to the audio right now. An unknown room has nobody in it.
+  async listParticipantIds(roomName: string): Promise<string[]> {
+    try {
+      return (await this.client.listParticipants(roomName)).map((p) => p.identity);
+    } catch (err) {
+      if (isNotFound(err)) return [];
+      throw err;
+    }
+  }
+
+  // Fine to call for a room the audio server has already closed by itself.
   async endRoom(roomName: string) {
-    return this.client.deleteRoom(roomName);
+    try {
+      await this.client.deleteRoom(roomName);
+    } catch (err) {
+      if (!isNotFound(err)) throw err;
+    }
   }
 }

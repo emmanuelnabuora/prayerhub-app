@@ -6,6 +6,7 @@ import { useLogout } from '../api/auth';
 import { colors, type, space, radius, shadow } from '../theme';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
+import Avatar from '../components/Avatar';
 
 export default function ProfileScreen({ navigation }: any) {
   const { data: user, isLoading } = useCurrentUser();
@@ -18,11 +19,19 @@ export default function ProfileScreen({ navigation }: any) {
             <FlameMark size={36} />
           ) : (
             <View>
-              <View style={styles.avatarCircle}>
-                <Text style={styles.avatarInitial}>{user?.displayName?.[0]?.toUpperCase() ?? '?'}</Text>
+              <View style={styles.avatar}>
+                <Avatar value={user?.avatarUrl} name={user?.displayName} size={80} />
               </View>
               <Text style={styles.displayName}>{user?.displayName}</Text>
               <Text style={styles.username}>@{user?.username}</Text>
+              <TouchableOpacity
+                style={styles.editButton}
+                onPress={() => navigation.navigate('EditProfile')}
+                accessibilityRole="button"
+                accessibilityLabel="Edit profile"
+              >
+                <Text style={styles.editButtonText}>Edit Profile</Text>
+              </TouchableOpacity>
               <View style={styles.statsRow}>
                 <View style={styles.statItem}>
                   <Text style={styles.statValue}>{user?.prayerCount ?? 0}</Text>
@@ -99,8 +108,9 @@ export default function ProfileScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.parchment },
   header: { paddingTop: 64, paddingBottom: space.xl, paddingHorizontal: space.lg, alignItems: 'center' },
-  avatarCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.flame, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
-  avatarInitial: { fontFamily: type.fontFamily.display, fontSize: type.size.xxl, color: colors.indigoDeep },
+  avatar: { alignItems: 'center', marginBottom: space.sm },
+  editButton: { alignSelf: 'center', borderWidth: 1, borderColor: colors.flame, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: 8, marginTop: space.md },
+  editButtonText: { color: colors.textOnDark, fontWeight: '700', fontSize: type.size.sm },
   displayName: { fontFamily: type.fontFamily.display, fontSize: type.size.xl, color: colors.textOnDark, textAlign: 'center' },
   username: { color: colors.mutedTextOnDark, fontSize: type.size.sm, marginTop: 2, textAlign: 'center' },
   statsRow: { flexDirection: 'row', marginTop: space.lg, gap: space.lg },

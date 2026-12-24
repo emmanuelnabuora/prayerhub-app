@@ -23,6 +23,16 @@ export class GroupsController {
     return this.groupsService.create(req.user.userId, dto);
   }
 
+  @Get('invite/:code')
+  previewInvite(@Param('code') code: string, @Req() req: any) {
+    return this.groupsService.previewInvite(code, req.user.userId);
+  }
+
+  @Post('invite/:code/join')
+  joinByCode(@Param('code') code: string, @Req() req: any) {
+    return this.groupsService.joinByCode(code, req.user.userId);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string, @Req() req: any) {
     return this.groupsService.findOne(id, req.user.userId);
@@ -31,6 +41,26 @@ export class GroupsController {
   @Patch(':id')
   update(@Param('id') id: string, @Req() req: any, @Body() dto: UpdateGroupDto) {
     return this.groupsService.update(id, req.user.userId, dto);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string, @Req() req: any) {
+    return this.groupsService.remove(id, req.user.userId);
+  }
+
+  @Get(':id/invite-link')
+  inviteLink(@Param('id') id: string, @Req() req: any) {
+    return this.groupsService.inviteLink(id, req.user.userId);
+  }
+
+  @Post(':id/invite-link/reset')
+  resetInviteLink(@Param('id') id: string, @Req() req: any) {
+    return this.groupsService.resetInviteLink(id, req.user.userId);
+  }
+
+  @Get(':id/requests')
+  listJoinRequests(@Param('id') id: string, @Req() req: any) {
+    return this.groupsService.listJoinRequests(id, req.user.userId);
   }
 
   @Post(':id/join')

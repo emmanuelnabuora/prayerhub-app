@@ -1,5 +1,5 @@
-import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import React, { useCallback, useEffect } from 'react';
+import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from '../screens/HomeScreen';
@@ -8,6 +8,10 @@ import LiveScreen from '../screens/LiveScreen';
 import RoomScreen from '../screens/RoomScreen';
 import CommunityScreen from '../screens/CommunityScreen';
 import GroupDetailScreen from '../screens/GroupDetailScreen';
+import ManageGroupScreen from '../screens/ManageGroupScreen';
+import JoinGroupScreen from '../screens/JoinGroupScreen';
+import EditProfileScreen from '../screens/EditProfileScreen';
+import { subscribeToInvites, takePendingInvite } from '../invites/inviteLinks';
 import OrganizationsScreen from '../screens/OrganizationsScreen';
 import OrganizationDetailScreen from '../screens/OrganizationDetailScreen';
 import ProfileScreen from '../screens/ProfileScreen';
@@ -38,6 +42,7 @@ function ProfileStackNavigator() {
   return (
     <ProfileStack.Navigator screenOptions={{ headerShown: false }}>
       <ProfileStack.Screen name="ProfileHome" component={ProfileScreen} />
+      <ProfileStack.Screen name="EditProfile" component={EditProfileScreen} />
       <ProfileStack.Screen name="Journal" component={JournalScreen} />
       <ProfileStack.Screen name="Conversations" component={ConversationsScreen} />
       <ProfileStack.Screen name="Chat" component={ChatScreen} />
@@ -64,6 +69,8 @@ function CommunityStackNavigator() {
     <CommunityStack.Navigator screenOptions={{ headerShown: false }}>
       <CommunityStack.Screen name="CommunityHome" component={CommunityScreen} />
       <CommunityStack.Screen name="GroupDetail" component={GroupDetailScreen} />
+      <CommunityStack.Screen name="ManageGroup" component={ManageGroupScreen} />
+      <CommunityStack.Screen name="JoinGroup" component={JoinGroupScreen} />
       <CommunityStack.Screen name="Organizations" component={OrganizationsScreen} />
       <CommunityStack.Screen name="OrganizationDetail" component={OrganizationDetailScreen} />
     </CommunityStack.Navigator>
@@ -102,8 +109,18 @@ function HomeStackNavigator() {
 }
 
 export default function RootNavigator() {
+  const navigationRef = useNavigationContainerRef<any>();
+
+  // Opens the invitation from a tapped group link, now or as soon as the app is ready.
+  const openInvite = useCallback(() => {
+    if (!navigationRef.isReady()) return;
+    const code = takePendingInvite();
+    if (code) navigationRef.navigate('Community', { screen: 'JoinGroup', params: { code }, initial: false });
+  }, [navigationRef]);
+  useEffect(() => subscribeToInvites(openInvite), [openInvite]);
+
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef} onReady={openInvite}>
       <Tab.Navigator
         screenOptions={{
           headerShown: false,

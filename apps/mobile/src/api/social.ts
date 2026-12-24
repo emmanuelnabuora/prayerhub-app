@@ -1,8 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from './client';
+import { usePagedList } from './paged';
 
 export function useFeed() {
-  return useQuery({ queryKey: ['feed'], queryFn: async () => (await api.get('/feed')).data });
+  return usePagedList(['feed'], '/feed');
 }
 
 export function useCreatePost() {
@@ -24,7 +25,7 @@ export function useReactToPost() {
 }
 
 export function useTestimonies() {
-  return useQuery({ queryKey: ['testimonies'], queryFn: async () => (await api.get('/testimonies')).data });
+  return usePagedList(['testimonies'], '/testimonies');
 }
 
 export function useCreateTestimony() {

@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { limitOf, pageOf } from '../common/paging';
 import { PrayersService } from './prayers.service';
 import { CreatePrayerRequestDto, UpdatePrayerRequestDto, CreateCommentDto } from './dto';
 
@@ -11,7 +12,7 @@ export class PrayersController {
 
   @Get()
   feed(@Req() req: any, @Query('page') page?: string, @Query('limit') limit?: string) {
-    return this.prayersService.feed(req.user.userId, Number(page) || 1, Number(limit) || 20);
+    return this.prayersService.feed(req.user.userId, pageOf(page), limitOf(limit));
   }
 
   @Post()

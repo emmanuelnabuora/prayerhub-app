@@ -1,11 +1,15 @@
-import { ConflictException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 import * as crypto from 'crypto';
 import { Pool } from 'pg';
 import { PG_POOL } from '../database/database.module';
 import { RegisterDto, LoginDto } from './dto';
+import { isReservedUsername } from '../common/username';
 import { OAuth2Client } from 'google-auth-library';
+
+export const SUSPENDED_MESSAGE =
+  'This account has been suspended. If you think this is a mistake, email gigapptechnologies@gmail.com.';
 
 // Auth against the `users` / `sessions` tables defined in migrations/0001_init.sql.
 // Access tokens are short-lived JWTs; refresh tokens are opaque, stored hashed, and
@@ -22,6 +26,10 @@ export class AuthService {
   async register(dto: RegisterDto) {
     const existing = await this.db.query('select id from users where email = $1', [dto.email]);
     if (existing.rowCount) throw new ConflictException('Email already registered');
+
+    if (isReservedUsername(dto.username)) throw new BadRequestException('That username is not available');
+    const taken = await this.db.query('select 1 from users where lower(username) = lower($1)', [dto.username]);
+    if (taken.rowCount) throw new ConflictException('That username is already taken');
 
     const passwordHash = await argon2.hash(dto.password);
     const result = await this.db.query(
@@ -42,7 +50,7 @@ export class AuthService {
 
   async login(dto: LoginDto) {
     const result = await this.db.query(
-      'select id, email, username, password_hash from users where email = $1 and deleted_at is null',
+      'select id, email, username, password_hash, suspended_at from users where email = $1 and deleted_at is null',
       [dto.email],
     );
     const user = result.rows[0];
@@ -50,6 +58,8 @@ export class AuthService {
 
     const valid = await argon2.verify(user.password_hash, dto.password);
     if (!valid) throw new UnauthorizedException('Invalid credentials');
+    // Only said after the right password, so nobody else can check an account.
+    if (user.suspended_at) throw new ForbiddenException(SUSPENDED_MESSAGE);
 
     return this.issueTokens(user.id, user.username, user.email);
   }
@@ -67,23 +77,26 @@ export class AuthService {
     if (!payload?.sub || !payload.email) throw new UnauthorizedException('Invalid Google token');
 
     const existingIdentity = await this.db.query(
-      `select u.id, u.username, u.email from oauth_identities oi
+      `select u.id, u.username, u.email, u.suspended_at, u.deleted_at from oauth_identities oi
        join users u on u.id = oi.user_id
        where oi.provider = 'google' and oi.provider_user_id = $1`,
       [payload.sub],
     );
     if (existingIdentity.rowCount) {
       const user = existingIdentity.rows[0];
+      if (user.deleted_at) throw new UnauthorizedException('Invalid credentials');
+      if (user.suspended_at) throw new ForbiddenException(SUSPENDED_MESSAGE);
       return this.issueTokens(user.id, user.username, user.email);
     }
 
     const existingUser = await this.db.query(
-      'select id, username, email from users where email = $1 and deleted_at is null',
+      'select id, username, email, suspended_at from users where email = $1 and deleted_at is null',
       [payload.email],
     );
     let user;
     if (existingUser.rowCount) {
       user = existingUser.rows[0];
+      if (user.suspended_at) throw new ForbiddenException(SUSPENDED_MESSAGE);
     } else {
       const baseUsername = payload.email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '');
       const uniqueUsername = `${baseUsername}${Math.floor(Math.random() * 10000)}`;
@@ -111,7 +124,8 @@ export class AuthService {
     const result = await this.db.query(
       `select s.id, s.user_id, u.username, u.email from sessions s
        join users u on u.id = s.user_id
-       where s.refresh_token_hash = $1 and s.revoked_at is null and s.expires_at > now()`,
+       where s.refresh_token_hash = $1 and s.revoked_at is null and s.expires_at > now()
+         and u.deleted_at is null and u.suspended_at is null`,
       [tokenHash],
     );
     const session = result.rows[0];

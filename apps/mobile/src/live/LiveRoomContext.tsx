@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useRef, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
 import { Alert } from 'react-native';
 import Constants from 'expo-constants';
 
@@ -104,6 +104,9 @@ export function LiveRoomProvider({ children }: { children: React.ReactNode }) {
     // Always show what the microphone is really doing, not what was asked for.
     setActiveRoom((prev) => (prev ? { ...prev, micEnabled: participant.isMicrophoneEnabled } : prev));
   }, []);
+
+  // Signing out removes this provider: hang up instead of leaving the audio running.
+  useEffect(() => () => { roomInstanceRef.current?.disconnect(); }, []);
 
   return (
     <LiveRoomContext.Provider value={{ activeRoom, joinRoom, leaveRoom, setMicEnabled }}>

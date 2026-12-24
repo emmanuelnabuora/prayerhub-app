@@ -8,6 +8,8 @@ import * as WebBrowser from 'expo-web-browser';
 import * as Google from 'expo-auth-session/providers/google';
 import { useLogin, useRegister, useGoogleSignIn } from '../api/auth';
 import { features } from '../config/features';
+import { errorText } from '../api/errors';
+import { useHasPendingInvite } from '../invites/inviteLinks';
 import { colors, type, space, radius, shadow } from '../theme';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -58,7 +60,8 @@ export default function LoginScreen() {
     }
   };
 
-  const errorMessage = (error as any)?.response?.data?.message ?? (error ? 'Something went wrong. Please try again.' : null);
+  const errorMessage = error ? errorText(error) : null;
+  const invited = useHasPendingInvite();
 
   return (
     <KeyboardAvoidingView
@@ -71,6 +74,7 @@ export default function LoginScreen() {
       </LinearGradient>
 
       <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {invited && <Text style={styles.invited}>You've been invited to a group. Log in or sign up to open the invitation.</Text>}
         <View style={styles.modeRow}>
           <TouchableOpacity
             style={[styles.modeTab, mode === 'login' && styles.modeTabActive]}
@@ -204,6 +208,7 @@ const styles = StyleSheet.create({
   },
   container: { flex: 1 },
   content: { padding: space.lg, paddingTop: space.xl },
+  invited: { backgroundColor: colors.parchmentDeep, color: colors.text, borderRadius: radius.md, padding: space.md, marginBottom: space.lg, fontSize: type.size.base, lineHeight: 21 },
   modeRow: {
     flexDirection: 'row', backgroundColor: colors.parchmentDeep, borderRadius: radius.pill,
     padding: 4, marginBottom: space.lg,

@@ -7,6 +7,7 @@ import { useLiveRoomContext } from '../live/LiveRoomContext';
 import SpeakerTile from '../components/SpeakerTile';
 import ContentMenu from '../components/ContentMenu';
 import { useCurrentUser } from '../api/users';
+import { errorText } from '../api/errors';
 import FlameMark from '../components/FlameMark';
 import { colors, type, space, radius } from '../theme';
 
@@ -45,7 +46,7 @@ export default function RoomScreen({ route, navigation }: any) {
   // connection here — this is what lets the mini-player keep audio alive
   // when the user navigates away without explicitly leaving/ending.
   React.useEffect(() => {
-    if (tokenData?.sfuUrl && tokenData?.token && room) {
+    if (tokenData?.sfuUrl && tokenData?.token && room && room.status !== 'ended') {
       joinRoom({ roomId, title: room.title, sfuUrl: tokenData.sfuUrl, token: tokenData.token });
     }
   }, [tokenData?.sfuUrl, tokenData?.token, room?.title]);
@@ -63,11 +64,30 @@ export default function RoomScreen({ route, navigation }: any) {
     if (role && !canSpeak && micOn) setMicEnabled(false);
   }, [role, canSpeak, micOn]);
 
+  // Someone else ended the room, or its host never came back: hang up here too.
+  const ended = room?.status === 'ended';
+  React.useEffect(() => {
+    if (ended) leaveRoom();
+  }, [ended]);
+
   if (!room) {
     return (
       <LinearGradient colors={[colors.indigoDeep, colors.indigo]} style={styles.loadingRoot}>
         <FlameMark size={44} />
         <Text style={styles.loadingText}>Entering the room…</Text>
+      </LinearGradient>
+    );
+  }
+
+  const refused = joinToken.isError && !tokenData;
+  if (ended || refused) {
+    return (
+      <LinearGradient colors={[colors.indigoDeep, colors.indigo]} style={styles.loadingRoot}>
+        <FlameMark size={44} />
+        <Text style={styles.endedText}>{ended ? 'This prayer room has ended.' : errorText(joinToken.error)}</Text>
+        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()} accessibilityRole="button">
+          <Text style={styles.backButtonText}>Go Back</Text>
+        </TouchableOpacity>
       </LinearGradient>
     );
   }
@@ -102,6 +122,9 @@ export default function RoomScreen({ route, navigation }: any) {
           <View style={[styles.connectionDot, { backgroundColor: connected ? colors.success : colors.flame }]} />
           <Text style={styles.connectionState}>{connected ? 'Connected' : 'Connecting…'}</Text>
         </View>
+        {room.hostAway && role !== 'host' && (
+          <Text style={styles.hostAway}>The host has stepped away. The room will close in a few minutes if they don't come back.</Text>
+        )}
       </View>
 
       <FlatList
@@ -112,6 +135,7 @@ export default function RoomScreen({ route, navigation }: any) {
         renderItem={({ item }: any) => (
           <SpeakerTile
             displayName={item.displayName}
+            avatarUrl={item.avatarUrl}
             role={item.role}
             handRaised={item.handRaised}
             isActiveSpeaker={activeSpeakers.includes(item.userId)}
@@ -171,6 +195,10 @@ export default function RoomScreen({ route, navigation }: any) {
 
 const styles = StyleSheet.create({
   loadingRoot: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
+  endedText: { color: colors.textOnDark, fontSize: type.size.md, textAlign: 'center', paddingHorizontal: space.xl },
+  backButton: { backgroundColor: colors.flame, borderRadius: radius.pill, paddingHorizontal: space.xl, paddingVertical: space.md },
+  backButtonText: { color: '#fff', fontWeight: '700' },
+  hostAway: { color: colors.textOnDark, backgroundColor: 'rgba(198,146,59,0.25)', borderRadius: radius.sm, padding: space.sm, marginTop: space.sm, fontSize: type.size.sm },
   loadingText: { color: colors.textOnDark, fontSize: type.size.base },
   container: { flex: 1 },
   header: { paddingTop: 56, paddingHorizontal: space.lg, paddingBottom: space.md },

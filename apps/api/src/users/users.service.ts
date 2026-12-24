@@ -1,7 +1,9 @@
-import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pool } from 'pg';
 import { PG_POOL } from '../database/database.module';
 import { UpdateProfileDto } from './dto';
+import { isReservedUsername } from '../common/username';
+import { notBlocked } from '../common/block-filter';
 import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
@@ -22,13 +24,15 @@ export class UsersService {
               (select count(*) from group_members gm join groups g on g.id = gm.group_id
                  where gm.user_id = u.id and g.group_type = 'bible_study') as "studyCount",
               (select count(*) from follows f where f.follower_id = u.id) as "followingCount"
-       from users u where u.id = $1 and u.deleted_at is null`,
+       from users u where u.id = $1 and u.deleted_at is null and u.suspended_at is null`,
       [id],
     );
     if (!result.rowCount) throw new NotFoundException('User not found');
     const row = result.rows[0];
     return {
       ...row,
+      // Release 3 of the app reads this older name on other people's profiles.
+      display_name: row.displayName,
       prayerCount: Number(row.prayerCount),
       groupCount: Number(row.groupCount),
       studyCount: Number(row.studyCount),
@@ -37,8 +41,11 @@ export class UsersService {
   }
 
   async updateProfile(userId: string, dto: UpdateProfileDto) {
+    if (dto.username !== undefined) await this.changeUsername(userId, dto.username);
+
     await this.db.query(
       `update users set
+         avatar_url = case when $8::text is null then avatar_url else nullif($8::text, '') end,
          display_name = coalesce($2, display_name),
          country = coalesce($3, country),
          timezone = coalesce($4, timezone),
@@ -47,8 +54,8 @@ export class UsersService {
          bio = coalesce($7, bio),
          updated_at = now()
        where id = $1`,
-      [userId, dto.displayName, dto.country, dto.timezone, dto.languages,
-       dto.churchAffiliation, dto.bio],
+      [userId, dto.displayName?.trim(), dto.country, dto.timezone, dto.languages,
+       dto.churchAffiliation, dto.bio, dto.avatarUrl],
     );
 
     if (dto.interests) {
@@ -62,6 +69,22 @@ export class UsersService {
     }
 
     return this.findById(userId);
+  }
+
+  private async changeUsername(userId: string, username: string) {
+    if (isReservedUsername(username)) throw new BadRequestException('That username is not available');
+    const taken = await this.db.query(
+      'select 1 from users where lower(username) = lower($1) and id <> $2',
+      [username, userId],
+    );
+    if (taken.rowCount) throw new ConflictException('That username is already taken');
+    try {
+      await this.db.query('update users set username = $2 where id = $1', [userId, username]);
+    } catch (err: any) {
+      // Someone else took it in the same instant.
+      if (err?.code === '23505') throw new ConflictException('That username is already taken');
+      throw err;
+    }
   }
 
   async follow(followerId: string, followeeId: string) {
@@ -130,12 +153,13 @@ export class UsersService {
     return result.rows;
   }
 
-  async search(query: string) {
+  async search(query: string, viewerId: string) {
     const result = await this.db.query(
       `select id, username, display_name, avatar_url from users
        where deleted_at is null and (username ilike $1 or display_name ilike $1)
+         and ${notBlocked('$2', 'users.id')}
        limit 20`,
-      [`%${query}%`],
+      [`%${query}%`, viewerId],
     );
     return result.rows;
   }
@@ -145,6 +169,7 @@ export class UsersService {
   // this user (reports, past messages, etc.) stays intact.
   async deleteAccount(userId: string) {
     await this.db.query('update users set deleted_at = now() where id = $1', [userId]);
+    await this.db.query('update sessions set revoked_at = now() where user_id = $1 and revoked_at is null', [userId]);
     return { success: true };
   }
 }

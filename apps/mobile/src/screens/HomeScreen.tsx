@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, AccessibilityInfo } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { useDailyVerse } from '../api/bible';
 import { useLiveRooms } from '../api/live';
 import { useSuggestedGroups } from '../api/ai';
@@ -11,6 +12,7 @@ import { colors, type, space, radius, shadow } from '../theme';
 import FadeInView from '../components/FadeInView';
 import { features } from '../config/features';
 import FlameMark from '../components/FlameMark';
+import { memberCountLabel } from '../config/groups';
 
 // Home carries the "dusk-to-dawn" rhythm from the landing page into the app:
 // a deep-indigo header that yields to warm parchment content below, echoing
@@ -40,30 +42,30 @@ export default function HomeScreen() {
       <LinearGradient colors={[colors.indigoDeep, colors.indigo]} style={styles.header}>
         <View style={styles.headerRow}>
           <Text style={[styles.greeting, { flex: 1, marginRight: 12 }]} maxFontSizeMultiplier={1.4}>{timeOfDayGreeting(currentUser?.displayName)}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flexShrink: 0 }}>
-            <TouchableOpacity
-              onPress={() => navigation.navigate('Notifications')}
-              accessibilityRole="button"
-              accessibilityLabel={unread?.count ? `Notifications, ${unread.count} unread` : 'Notifications'}
-              hitSlop={10}
-            >
-              <Text style={styles.searchIcon}>🔔</Text>
-              {!!unread?.count && (
-                <View style={styles.notifBadge}>
-                  <Text style={styles.notifBadgeText}>{unread.count > 9 ? '9+' : unread.count}</Text>
-                </View>
-              )}
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => navigation.navigate('Search')}
-              accessibilityRole="button"
-              accessibilityLabel="Search PrayerHubApp"
-              hitSlop={10}
-            >
-              <Text style={styles.searchIcon}>🔍</Text>
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Notifications')}
+            accessibilityRole="button"
+            accessibilityLabel={unread?.count ? `Notifications, ${unread.count} unread` : 'Notifications'}
+            hitSlop={12}
+          >
+            <Ionicons name="notifications-outline" size={26} color={colors.textOnDark} />
+            {!!unread?.count && (
+              <View style={styles.notifBadge}>
+                <Text style={styles.notifBadgeText}>{unread.count > 9 ? '9+' : unread.count}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
         </View>
+        <TouchableOpacity
+          style={styles.searchBar}
+          onPress={() => navigation.navigate('Search')}
+          activeOpacity={0.85}
+          accessibilityRole="search"
+          accessibilityLabel="Search people, groups and live rooms"
+        >
+          <Ionicons name="search" size={20} color={colors.indigo} />
+          <Text style={styles.searchText} numberOfLines={1} maxFontSizeMultiplier={1.3}>Search people, groups and live rooms</Text>
+        </TouchableOpacity>
       </LinearGradient>
 
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -129,8 +131,8 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`Open group: ${g.name}, ${g.member_count} members`}
                 >
-                  <Text style={styles.rowTitle}>{g.name}</Text>
-                  <Text style={styles.rowMeta}>{g.member_count} members</Text>
+                  <Text style={styles.rowTitle} numberOfLines={1}>{g.name}</Text>
+                  <Text style={styles.rowMeta}>{memberCountLabel(Number(g.member_count))}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -172,14 +174,18 @@ const styles = StyleSheet.create({
   greeting: {
     fontFamily: type.fontFamily.display, fontSize: type.size.xl, color: colors.textOnDark,
   },
-  searchIcon: { fontSize: 20 },
+  searchBar: {
+    flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.card,
+    borderRadius: radius.pill, paddingHorizontal: space.lg, minHeight: 48, marginTop: space.lg,
+  },
+  searchText: { flex: 1, color: colors.mutedText, fontSize: type.size.base },
   notifBadge: {
     position: 'absolute', top: -4, right: -6, backgroundColor: colors.live,
     borderRadius: 8, minWidth: 16, height: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3,
   },
   notifBadgeText: { color: '#fff', fontSize: 9, fontWeight: '700' },
   container: { flex: 1 },
-  content: { padding: space.lg, paddingTop: space.lg, paddingBottom: space.xxl, marginTop: -space.lg },
+  content: { padding: space.lg, paddingBottom: space.xxl },
   card: {
     backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg,
     marginBottom: space.md, borderWidth: 1, borderColor: colors.cardBorder, ...shadow.card,
@@ -210,7 +216,7 @@ const styles = StyleSheet.create({
   verseReference: { color: colors.flameDeep, fontWeight: '700', fontSize: type.size.sm },
   rowItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm },
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.live, marginRight: space.sm },
-  rowTitle: { color: colors.text, fontWeight: '600', fontSize: type.size.base },
+  rowTitle: { flex: 1, marginRight: space.sm, color: colors.text, fontWeight: '600', fontSize: type.size.base },
   rowMeta: { color: colors.mutedText, fontSize: type.size.xs, marginTop: 1 },
   linkGrid: { flexDirection: 'row', gap: space.sm },
   linkTile: {

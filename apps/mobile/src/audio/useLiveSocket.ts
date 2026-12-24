@@ -26,7 +26,9 @@ export function useLiveSocket(roomId: string | undefined, handlers: {
       const socket = io(`${base}/live`, { auth: { token } });
       socketRef.current = socket;
 
-      socket.emit('join_room', { roomId });
+      // Also runs after a dropped connection comes back. The server forgets which
+      // room a connection was in, so it has to be told again.
+      socket.on('connect', () => socket.emit('join_room', { roomId }));
       socket.on('participant_joined', (d) => handlers.onParticipantJoined?.(d));
       socket.on('participant_left', (d) => handlers.onParticipantLeft?.(d));
       socket.on('hand_raised', (d) => handlers.onHandRaised?.(d));

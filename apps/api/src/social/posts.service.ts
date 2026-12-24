@@ -61,7 +61,7 @@ export class PostsService {
        join users u on u.id = p.user_id
        left join media_assets m on m.id = p.media_asset_id
        where p.deleted_at is null and ${VISIBILITY_CLAUSE}
-       order by p.created_at desc
+       order by p.created_at desc, p.id desc
        limit $2 offset $3`,
       [userId, limit, offset],
     );

@@ -8,6 +8,7 @@ import { useBlockUser } from '../api/users';
 import { colors, type, space, radius } from '../theme';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
+import Avatar from '../components/Avatar';
 import ReportModal from '../components/ReportModal';
 
 export default function UserProfileScreen({ route, navigation }: any) {
@@ -27,7 +28,7 @@ export default function UserProfileScreen({ route, navigation }: any) {
   const confirmBlock = () => {
     setMenuOpen(false);
     Alert.alert(
-      `Block ${user.display_name}?`,
+      `Block ${user.displayName}?`,
       'They will no longer be able to follow you or see your content. This also removes any existing follow between you.',
       [
         { text: 'Cancel', style: 'cancel' },
@@ -70,10 +71,10 @@ export default function UserProfileScreen({ route, navigation }: any) {
       )}
 
       <FadeInView>
-        <View style={styles.avatarCircle}>
-          <Text style={styles.avatarInitial}>{user.display_name[0]}</Text>
+        <View style={styles.avatar}>
+          <Avatar value={user.avatarUrl} name={user.displayName} size={88} />
         </View>
-        <Text style={styles.name} maxFontSizeMultiplier={1.3}>{user.display_name}</Text>
+        <Text style={styles.name} maxFontSizeMultiplier={1.3}>{user.displayName}</Text>
         <Text style={styles.username}>@{user.username}</Text>
         {!!user.bio && <Text style={styles.bio}>{user.bio}</Text>}
         <View style={styles.buttonRow}>
@@ -81,7 +82,7 @@ export default function UserProfileScreen({ route, navigation }: any) {
             style={styles.followButton}
             onPress={() => followUser.mutate(userId)}
             accessibilityRole="button"
-            accessibilityLabel={`Follow ${user.display_name}`}
+            accessibilityLabel={`Follow ${user.displayName}`}
           >
             <Text style={styles.followButtonText}>Follow</Text>
           </TouchableOpacity>
@@ -93,7 +94,7 @@ export default function UserProfileScreen({ route, navigation }: any) {
               })
             }
             accessibilityRole="button"
-            accessibilityLabel={`Message ${user.display_name}`}
+            accessibilityLabel={`Message ${user.displayName}`}
           >
             <Text style={styles.messageButtonText}>Message</Text>
           </TouchableOpacity>
@@ -123,12 +124,11 @@ const styles = StyleSheet.create({
   menuItem: { paddingVertical: space.sm, paddingHorizontal: space.md },
   menuItemText: { color: colors.text, fontSize: type.size.sm, fontWeight: '600' },
   menuItemDanger: { color: colors.danger },
-  avatarCircle: { width: 80, height: 80, borderRadius: 40, backgroundColor: colors.flame, alignItems: 'center', justifyContent: 'center', marginBottom: space.md },
-  avatarInitial: { color: '#fff', fontSize: 32, fontWeight: '700' },
+  avatar: { alignItems: 'center', marginBottom: space.md },
   name: { fontFamily: type.fontFamily.display, fontSize: type.size.lg, color: colors.indigo, textAlign: 'center' },
-  username: { color: colors.mutedText, marginBottom: space.md },
+  username: { color: colors.mutedText, marginBottom: space.md, textAlign: 'center' },
   bio: { color: colors.text, textAlign: 'center', paddingHorizontal: space.xl, marginBottom: space.lg },
-  buttonRow: { flexDirection: 'row', gap: space.sm },
+  buttonRow: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
   followButton: { backgroundColor: colors.indigo, borderRadius: radius.pill, paddingHorizontal: space.xl, paddingVertical: space.sm },
   followButtonText: { color: '#fff', fontWeight: '700' },
   messageButton: { backgroundColor: colors.flame, borderRadius: radius.pill, paddingHorizontal: space.xl, paddingVertical: space.sm },

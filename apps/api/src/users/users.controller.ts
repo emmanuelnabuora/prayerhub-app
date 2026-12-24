@@ -24,8 +24,8 @@ export class UsersController {
   }
 
   @Get('search')
-  search(@Query('q') q: string) {
-    return this.usersService.search(q ?? '');
+  search(@Req() req: any, @Query('q') q: string) {
+    return this.usersService.search(q ?? '', req.user.userId);
   }
 
   @Get('blocked')

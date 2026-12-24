@@ -5,6 +5,7 @@ import { colors, type, space, radius, shadow } from '../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
+import Avatar from '../components/Avatar';
 import ContentMenu from '../components/ContentMenu';
 
 // Prayer cards echo the landing page's corkboard note cards — a warm card
@@ -13,7 +14,7 @@ import ContentMenu from '../components/ContentMenu';
 // like button, matching the product's explicit "avoid popularity contests"
 // principle for sensitive prayer content.
 export default function PrayScreen() {
-  const { data: prayers, isLoading } = usePrayerFeed();
+  const { data: prayers, isLoading, isFetchingNextPage, listProps } = usePrayerFeed();
   const markPrayed = useMarkPrayed();
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -35,7 +36,9 @@ export default function PrayScreen() {
         <View style={styles.loadingState}><FlameMark /></View>
       ) : (
         <FlatList
+          {...listProps}
           data={prayers}
+          ListFooterComponent={isFetchingNextPage ? <ActivityIndicator color={colors.flame} /> : null}
           keyExtractor={(item) => item.id}
           contentContainerStyle={{ padding: space.lg }}
           renderItem={({ item, index }) => (
@@ -44,9 +47,12 @@ export default function PrayScreen() {
                 <View style={styles.cardAccent} accessibilityElementsHidden importantForAccessibility="no" />
                 <View style={styles.cardBody}>
                   <View style={styles.cardTop}>
-                    <Text style={styles.cardAuthor}>
-                      {item.author.anonymous ? 'Anonymous' : item.author.displayName}
-                    </Text>
+                    <View style={styles.authorRow}>
+                      {!item.author.anonymous && <Avatar value={item.author.avatarUrl} name={item.author.displayName} size={28} />}
+                      <Text style={styles.cardAuthor} numberOfLines={1}>
+                        {item.author.anonymous ? 'Anonymous' : item.author.displayName}
+                      </Text>
+                    </View>
                     <ContentMenu targetType="prayer_request" targetId={item.id} author={item.author} label="prayer request" />
                   </View>
                   <Text style={styles.cardTitle} maxFontSizeMultiplier={1.4}>{item.title}</Text>
@@ -172,7 +178,8 @@ const styles = StyleSheet.create({
   cardAccent: { width: 4, backgroundColor: colors.flame },
   cardBody: { flex: 1, padding: space.lg },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  cardAuthor: { color: colors.mutedText, fontSize: type.size.xs, marginBottom: 4 },
+  authorRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.sm },
+  cardAuthor: { flexShrink: 1, color: colors.mutedText, fontSize: type.size.sm, fontWeight: '600' },
   cardTitle: { fontFamily: type.fontFamily.display, fontSize: type.size.md, color: colors.text, marginBottom: 6 },
   cardText: {
     color: colors.text, marginBottom: space.md, fontSize: type.size.base,

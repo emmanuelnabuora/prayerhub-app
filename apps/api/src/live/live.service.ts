@@ -1,8 +1,9 @@
-import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Pool } from 'pg';
 import { PG_POOL } from '../database/database.module';
 import { notBlocked } from '../common/block-filter';
-import { SfuProvider } from './sfu.provider';
+import { SfuProvider, isNotFound } from './sfu.provider';
+import { HOST_GRACE, LONGEST_ROOM, ROOM_IS_CURRENT } from './room-rules';
 import { CreateRoomDto, RoomRoleChangeDto } from './dto';
 import { randomUUID } from 'crypto';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -14,22 +15,43 @@ import { NotificationsService } from '../notifications/notifications.service';
 // replacement for it, so it's omitted here to keep this sprint's code testable
 // without a Redis dependency.
 @Injectable()
-export class LiveRoomsService {
+export class LiveRoomsService implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(LiveRoomsService.name);
+  private timer?: NodeJS.Timeout;
+  private lastTidy = 0;
+
   constructor(
     @Inject(PG_POOL) private readonly db: Pool,
     private readonly sfu: SfuProvider,
     private readonly notifications: NotificationsService,
   ) {}
 
+  // The timer only runs while Cloud Run gives this server processor time, so
+  // rooms are also tidied whenever someone opens the list.
+  onModuleInit() {
+    this.timer = setInterval(() => this.tidyRooms().catch(() => undefined), 60_000);
+    this.timer.unref();
+  }
+
+  onModuleDestroy() {
+    clearInterval(this.timer);
+  }
+
   async list(userId: string) {
+    // Never let a slow audio server hold up the list for more than two seconds.
+    await Promise.race([
+      this.tidyRooms().catch((err) => this.logger.warn(`Could not tidy live rooms: ${err}`)),
+      new Promise((resolve) => setTimeout(resolve, 2000).unref()),
+    ]);
     const result = await this.db.query(
       `select lr.*, u.username as host_username, u.display_name as host_display_name,
               (select count(*) from room_participants rp
                  where rp.room_id = lr.id and rp.left_at is null) as listener_count
        from live_rooms lr
        join users u on u.id = lr.host_id
-       where lr.status in ('live','scheduled') and ${notBlocked('$1', 'lr.host_id')}
-       order by (lr.status = 'live') desc, coalesce(lr.started_at, lr.scheduled_for) asc`,
+       where ${ROOM_IS_CURRENT} and ${notBlocked('$1', 'lr.host_id')}
+       order by (lr.status = 'live') desc,
+                case when lr.status = 'live' then lr.started_at end desc, lr.scheduled_for asc`,
       [userId],
     );
     return result.rows.map(this.serializeRoom);
@@ -119,10 +141,12 @@ export class LiveRoomsService {
     if (room.rows[0].status !== 'live') throw new ForbiddenException('Room is not live');
 
     const existing = await this.db.query(
-      'select role from room_participants where room_id = $1 and user_id = $2', [roomId, userId],
+      'select role, removed_by from room_participants where room_id = $1 and user_id = $2', [roomId, userId],
     );
+    if (existing.rows[0]?.removed_by) throw new ForbiddenException('The host removed you from this room');
     const role = existing.rows[0]?.role ?? 'listener';
     await this.upsertParticipant(roomId, userId, role, role === 'listener');
+    if (role === 'host') await this.db.query('update live_rooms set host_left_at = null where id = $1', [roomId]);
     await this.logEvent(roomId, userId, undefined, 'joined', { role });
 
     const canPublish = role === 'host' || role === 'co_host' || role === 'speaker';
@@ -159,7 +183,7 @@ export class LiveRoomsService {
       await this.sfu.setCanPublish(room.rows[0].sfu_room_name, dto.targetUserId, dto.role !== 'listener');
     } catch (err: any) {
       // Not connected right now: their next token is minted from the saved role.
-      if (err?.code !== 'not_found' && err?.status !== 404) throw err;
+      if (!isNotFound(err)) throw err;
     }
     return { success: true };
   }
@@ -179,52 +203,97 @@ export class LiveRoomsService {
 
   async endRoom(roomId: string, hostId: string) {
     const room = await this.assertHost(roomId, hostId);
-    await this.db.query(
-      `update live_rooms set status = 'ended', ended_at = now(), updated_at = now() where id = $1`,
-      [roomId],
-    );
-    await this.db.query(
-      `update room_participants set left_at = now() where room_id = $1 and left_at is null`,
-      [roomId],
-    );
-    await this.sfu.endRoom(room.sfu_room_name);
+    await this.closeRoom(room);
     return { success: true };
   }
 
-  // Called from LiveGateway's handleDisconnect — a socket dropping (crash, network
-  // loss, force-close) previously left both room_participants and live_rooms
-  // completely unchanged: the person stayed listed as present forever, and if they
-  // were the host, the room stayed status='live' with no way to close it short of
-  // the host manually reconnecting and tapping End Room. This makes disconnect do
-  // what leaving on purpose already does.
+  // Called when someone's connection to the app server drops: they closed the
+  // app, lost signal, or just moved to another screen. The room waits for a host
+  // to come back; tidyRooms ends it if they don't.
   async handleParticipantDisconnect(roomId: string, userId: string) {
     const participant = await this.db.query(
-      'select role from room_participants where room_id = $1 and user_id = $2 and left_at is null',
+      `update room_participants set left_at = now()
+       where room_id = $1 and user_id = $2 and left_at is null returning role`,
       [roomId, userId],
     );
-    if (!participant.rowCount) return;
-    await this.db.query(
-      'update room_participants set left_at = now() where room_id = $1 and user_id = $2',
-      [roomId, userId],
-    );
-    if (participant.rows[0].role === 'host') {
-      const room = await this.db.query(
-        "select sfu_room_name from live_rooms where id = $1 and status = 'live'",
+    if (participant.rows[0]?.role === 'host') {
+      await this.db.query(
+        `update live_rooms set host_left_at = now() where id = $1 and status = 'live' and host_left_at is null`,
         [roomId],
       );
-      if (room.rowCount) {
-        await this.db.query(
-          `update live_rooms set status = 'ended', ended_at = now(), updated_at = now() where id = $1`,
-          [roomId],
-        );
-        await this.db.query(
-          `update room_participants set left_at = now() where room_id = $1 and left_at is null`,
-          [roomId],
-        );
-        await this.sfu.endRoom(room.rows[0].sfu_room_name);
-        await this.logEvent(roomId, userId, undefined, 'host_disconnected_room_ended', {});
+    }
+  }
+
+  // The other half: they are back, on the same or a new connection.
+  async handleParticipantReturn(roomId: string, userId: string) {
+    const participant = await this.db.query(
+      `update room_participants set left_at = null
+       where room_id = $1 and user_id = $2 and removed_by is null returning role`,
+      [roomId, userId],
+    );
+    if (participant.rows[0]?.role === 'host') {
+      await this.db.query('update live_rooms set host_left_at = null where id = $1', [roomId]);
+    }
+  }
+
+  // Compares every live room with who is really connected to its audio. Ends
+  // rooms whose host has been gone too long, and rooms that have run too long.
+  // The audio server is the judge because it still knows after this server
+  // restarts, and because people keep listening while they use other screens.
+  async tidyRooms() {
+    if (Date.now() - this.lastTidy < 30_000) return;
+    this.lastTidy = Date.now();
+
+    const rooms = await this.db.query(
+      `select id, sfu_room_name, host_id, host_left_at,
+              started_at < now() - ${LONGEST_ROOM} as too_long,
+              host_left_at < now() - ${HOST_GRACE} as host_gone
+       from live_rooms where status = 'live'`,
+    );
+    for (const room of rooms.rows) {
+      try {
+        await this.tidyRoom(room);
+      } catch (err) {
+        this.logger.warn(`Could not tidy room ${room.id}: ${err}`);
       }
     }
+  }
+
+  private async tidyRoom(room: any) {
+    if (room.too_long) return this.closeRoom(room);
+
+    const connected = await this.sfu.listParticipantIds(room.sfu_room_name);
+    if (connected.length) {
+      await this.db.query(
+        `update room_participants set left_at = null
+         where room_id = $1 and user_id::text = any($2) and left_at is not null and removed_by is null`,
+        [room.id, connected],
+      );
+      const suspended = await this.db.query(
+        'select id from users where id::text = any($1) and suspended_at is not null', [connected],
+      );
+      for (const person of suspended.rows) {
+        if (person.id === room.host_id) return this.closeRoom(room);
+        await this.sfu.removeParticipant(room.sfu_room_name, person.id);
+      }
+    }
+
+    if (connected.includes(room.host_id)) {
+      if (room.host_left_at) await this.db.query('update live_rooms set host_left_at = null where id = $1', [room.id]);
+    } else if (!room.host_left_at) {
+      await this.db.query('update live_rooms set host_left_at = now() where id = $1 and host_left_at is null', [room.id]);
+    } else if (room.host_gone) {
+      await this.closeRoom(room);
+    }
+  }
+
+  private async closeRoom(room: { id: string; sfu_room_name: string }) {
+    await this.db.query(
+      `update live_rooms set status = 'ended', ended_at = now(), updated_at = now() where id = $1 and status <> 'ended'`,
+      [room.id],
+    );
+    await this.db.query('update room_participants set left_at = now() where room_id = $1 and left_at is null', [room.id]);
+    await this.sfu.endRoom(room.sfu_room_name);
   }
 
   private async upsertParticipant(roomId: string, userId: string, role: string, muted: boolean) {
@@ -272,6 +341,7 @@ export class LiveRoomsService {
       startedAt: row.started_at,
       scheduledFor: row.scheduled_for,
       recurringRule: row.recurring_rule,
+      hostAway: row.status === 'live' && Boolean(row.host_left_at),
     };
   }
 }

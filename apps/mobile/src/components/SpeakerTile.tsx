@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { colors, type, space, radius } from '../theme';
+import Avatar from './Avatar';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 // The room's signature visual: an active speaker gets a soft flame-colored
@@ -8,9 +9,9 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 // experience back to the candlelight motif instead of borrowing a
 // videoconferencing app's visual language wholesale.
 export default function SpeakerTile({
-  displayName, role, handRaised, isActiveSpeaker, isModerator, canPromote, onPromote, onMute, onRemove,
+  displayName, avatarUrl, role, handRaised, isActiveSpeaker, isModerator, canPromote, onPromote, onMute, onRemove,
 }: {
-  displayName: string; role: string; handRaised: boolean; isActiveSpeaker?: boolean;
+  displayName: string; avatarUrl?: string | null; role: string; handRaised: boolean; isActiveSpeaker?: boolean;
   isModerator: boolean; canPromote: boolean;
   onPromote?: () => void; onMute?: () => void; onRemove?: () => void;
 }) {
@@ -27,9 +28,7 @@ export default function SpeakerTile({
   return (
     <View style={styles.tile} accessibilityRole="text" accessibilityLabel={`${displayName}, ${role}${handRaised ? ', hand raised' : ''}${isActiveSpeaker ? ', speaking' : ''}`}>
       <Animated.View style={[styles.avatarRing, { borderColor }]}>
-        <View style={styles.avatarCircle}>
-          <Text style={styles.avatarInitial}>{displayName[0]}</Text>
-        </View>
+        <Avatar value={avatarUrl} name={displayName} size={56} />
       </Animated.View>
       <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.2}>{displayName}</Text>
       <Text style={styles.role}>{role}{handRaised ? ' ✋' : ''}</Text>
@@ -57,8 +56,6 @@ export default function SpeakerTile({
 const styles = StyleSheet.create({
   tile: { flex: 1 / 3, alignItems: 'center', marginBottom: space.lg },
   avatarRing: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  avatarCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.flame, alignItems: 'center', justifyContent: 'center' },
-  avatarInitial: { color: '#fff', fontSize: 20, fontWeight: '700' },
   name: { color: '#fff', fontSize: type.size.xs, maxWidth: 80 },
   role: { color: 'rgba(255,255,255,0.55)', fontSize: 10, marginTop: 1 },
   modRow: { flexDirection: 'row', gap: space.sm, marginTop: 4 },

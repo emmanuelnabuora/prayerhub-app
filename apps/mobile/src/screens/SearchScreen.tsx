@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useGlobalSearch } from '../api/search';
 import { colors, type, space, radius } from '../theme';
 import FlameMark from '../components/FlameMark';
+import Avatar from '../components/Avatar';
 
 // Categorized results (People/Live/Groups/Communities) rather than a flat
 // list — the four categories come from genuinely different tables with
@@ -31,11 +32,11 @@ export default function SearchScreen() {
     <View style={styles.container}>
       <TextInput
         style={styles.input}
-        placeholder="Search people, live rooms, groups, communities…"
+        placeholder="Search people, groups, live rooms, churches"
         value={query}
         onChangeText={setQuery}
         autoFocus
-        accessibilityLabel="Search PrayerHubApp"
+        accessibilityLabel="Search PrayerHub"
       />
 
       {!hasQuery && (
@@ -57,13 +58,16 @@ export default function SearchScreen() {
               {data.people.map((item: any) => (
                 <TouchableOpacity
                   key={item.id}
-                  style={styles.row}
+                  style={[styles.row, styles.personRow]}
                   onPress={() => navigation.navigate('UserProfile', { userId: item.id })}
                   accessibilityRole="button"
                   accessibilityLabel={`Open profile: ${item.displayName}`}
                 >
-                  <Text style={styles.rowTitle}>{item.displayName}</Text>
-                  <Text style={styles.rowSubtitle}>@{item.username}</Text>
+                  <Avatar value={item.avatarUrl} name={item.displayName} size={36} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.rowTitle}>{item.displayName}</Text>
+                    <Text style={styles.rowUsername}>@{item.username}</Text>
+                  </View>
                 </TouchableOpacity>
               ))}
             </SearchSection>
@@ -132,6 +136,8 @@ const styles = StyleSheet.create({
   loadingRow: { alignItems: 'center', marginTop: space.xl },
   sectionTitle: { fontSize: type.size.xs, color: colors.mutedText, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: space.sm, fontWeight: '700' },
   row: { backgroundColor: colors.card, borderRadius: radius.sm, padding: space.md, marginBottom: space.sm, borderWidth: 1, borderColor: colors.cardBorder },
+  personRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  rowUsername: { color: colors.mutedText, fontSize: type.size.xs, marginTop: 2 },
   rowTitle: { color: colors.text, fontWeight: '700' },
   rowSubtitle: { color: colors.mutedText, fontSize: type.size.xs, marginTop: 2, textTransform: 'capitalize' },
 });

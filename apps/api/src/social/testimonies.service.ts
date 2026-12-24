@@ -21,7 +21,7 @@ export class TestimoniesService {
               (select count(*) from testimony_reactions tr where tr.testimony_id = t.id) as reaction_count
        from testimonies t join users u on u.id = t.user_id
        where t.deleted_at is null and ${notBlocked('$1', 't.user_id')}
-       order by t.created_at desc limit $2 offset $3`,
+       order by t.created_at desc, t.id desc limit $2 offset $3`,
       [userId, limit, offset],
     );
     return result.rows.map(this.serialize);

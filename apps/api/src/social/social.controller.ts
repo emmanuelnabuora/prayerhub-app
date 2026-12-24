@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { limitOf, pageOf } from '../common/paging';
 import { PostsService } from './posts.service';
 import { TestimoniesService } from './testimonies.service';
 import { CreatePostDto, ReactionDto, CreateCommentDto, CreateTestimonyDto } from './dto';
@@ -12,7 +13,7 @@ export class PostsController {
 
   @Get()
   feed(@Req() req: any, @Query('page') page?: string, @Query('limit') limit?: string) {
-    return this.postsService.feed(req.user.userId, Number(page) || 1, Number(limit) || 20);
+    return this.postsService.feed(req.user.userId, pageOf(page), limitOf(limit));
   }
 
   @Post()
@@ -55,7 +56,7 @@ export class TestimoniesController {
 
   @Get()
   list(@Req() req: any, @Query('page') page?: string, @Query('limit') limit?: string) {
-    return this.testimoniesService.list(req.user.userId, Number(page) || 1, Number(limit) || 20);
+    return this.testimoniesService.list(req.user.userId, pageOf(page), limitOf(limit));
   }
 
   @Post()

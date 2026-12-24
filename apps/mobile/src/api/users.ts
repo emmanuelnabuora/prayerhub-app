@@ -14,9 +14,14 @@ export function useCurrentUser() {
 export function useUpdateProfile() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (updates: { displayName?: string; bio?: string; interests?: string[]; churchAffiliation?: string; country?: string; timezone?: string; languages?: string[] }) =>
+    mutationFn: async (updates: { displayName?: string; username?: string; avatarUrl?: string; bio?: string; interests?: string[]; churchAffiliation?: string; country?: string; timezone?: string; languages?: string[] }) =>
       (await api.patch('/users/me', updates)).data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['users', 'me'] }),
+    onSuccess: async () => {
+      // A new name or picture shows up on posts and in groups too, so refresh those
+      // in the background. Only the profile itself is worth waiting for.
+      void queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] !== 'auth' });
+      await queryClient.invalidateQueries({ queryKey: ['users', 'me'] }, { cancelRefetch: false });
+    },
   });
 }
 
