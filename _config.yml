@@ -5,3 +5,6 @@ exclude:
   - infra
   - Dockerfile
   - README.md
+# Lets group invite links open straight in the Android app.
+include:
+  - .well-known
