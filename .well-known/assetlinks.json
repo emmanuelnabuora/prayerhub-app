@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.prayerhubapp.mobile",
+      "sha256_cert_fingerprints": [
+        "21:16:10:C1:9E:A0:5B:57:04:03:2E:F4:24:31:FE:14:40:D0:0F:05:6B:3A:B8:84:91:D4:7E:08:A3:65:CC:1D"
+      ]
+    }
+  }
+]
