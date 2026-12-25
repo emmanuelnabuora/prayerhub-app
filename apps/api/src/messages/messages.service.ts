@@ -5,6 +5,9 @@ import { SendMessageDto, StartGroupConversationDto } from './dto';
 import { createHash } from 'crypto';
 import { MessagesGateway } from './messages.gateway';
 
+// Messages go out of view when the person who sent them deletes their account.
+const FROM_ACTIVE = 'not exists (select 1 from users su where su.id = m.sender_id and su.deleted_at is not null)';
+
 @Injectable()
 export class MessagesService {
   constructor(
@@ -63,11 +66,11 @@ export class MessagesService {
   async listConversations(userId: string) {
     const result = await this.db.query(
       `select c.*,
-              (select body from messages m where m.conversation_id = c.id and m.deleted_at is null
+              (select body from messages m where m.conversation_id = c.id and m.deleted_at is null and ${FROM_ACTIVE}
                  order by m.created_at desc limit 1) as last_message_body,
-              (select created_at from messages m where m.conversation_id = c.id and m.deleted_at is null
+              (select created_at from messages m where m.conversation_id = c.id and m.deleted_at is null and ${FROM_ACTIVE}
                  order by m.created_at desc limit 1) as last_message_at,
-              (select count(*) from messages m where m.conversation_id = c.id and m.deleted_at is null
+              (select count(*) from messages m where m.conversation_id = c.id and m.deleted_at is null and ${FROM_ACTIVE}
                  and m.created_at > coalesce(cm.last_read_at, 'epoch')) as unread_count
        from conversations c
        join conversation_members cm on cm.conversation_id = c.id and cm.user_id = $1
@@ -97,7 +100,7 @@ export class MessagesService {
     await this.assertMember(conversationId, userId);
     const result = await this.db.query(
       `select m.*, u.username, u.display_name, u.avatar_url
-       from messages m join users u on u.id = m.sender_id
+       from messages m join users u on u.id = m.sender_id and u.deleted_at is null
        where m.conversation_id = $1 and m.deleted_at is null
          ${before ? 'and m.created_at < $3' : ''}
        order by m.created_at desc limit $2`,

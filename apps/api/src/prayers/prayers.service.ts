@@ -1,8 +1,8 @@
-import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pool } from 'pg';
 import { PG_POOL } from '../database/database.module';
 import { notBlocked } from '../common/block-filter';
-import { CreatePrayerRequestDto, UpdatePrayerRequestDto, CreateCommentDto } from './dto';
+import { CreatePrayerRequestDto, UpdatePrayerRequestDto, CreateCommentDto, AnswerPrayerDto } from './dto';
 import { EmbeddingIndexerService } from '../embeddings/embedding-indexer.service';
 
 // Visibility is enforced here, at the query layer, in addition to any controller-level
@@ -96,7 +96,7 @@ export class PrayersService {
                 ${COUNTS_AND_VIEWER}
          from prayer_requests pr
          join users u on u.id = pr.user_id
-         where pr.deleted_at is null and pr.user_id <> $1 and pr.created_at > now() - interval '60 days'
+         where pr.deleted_at is null and pr.answered_at is null and pr.user_id <> $1 and pr.created_at > now() - interval '60 days'
            and ${VISIBILITY_CLAUSE}
        ) waiting
        where not viewer_has_prayed
@@ -155,6 +155,51 @@ export class PrayersService {
   async markPrayed(id: string, userId: string) {
     await this.findOne(id, userId); // ensures visibility before allowing the interaction
     if (await this.interact(id, userId, 'prayed')) await this.notifyOwner(id, userId, 'prayer_received');
+    return this.findOne(id, userId);
+  }
+
+  // The person who asked says what happened, and everyone who prayed hears about it.
+  async markAnswered(id: string, userId: string, dto: AnswerPrayerDto) {
+    const note = dto.note?.trim() || null;
+    if (dto.shareTestimony && (await this.findOne(id, userId)).isAnonymous) {
+      // A testimony always carries the author's name.
+      throw new BadRequestException('An anonymous request cannot be shared as a testimony');
+    }
+    const result = await this.db.query(
+      `update prayer_requests set answered_at = coalesce(answered_at, now()), answer_note = $3, updated_at = now()
+       where id = $1 and user_id = $2 and deleted_at is null returning title`,
+      [id, userId, note],
+    );
+    if (!result.rowCount) throw new NotFoundException('Prayer request not found');
+    const { title } = result.rows[0];
+
+    if (dto.shareTestimony) {
+      await this.db.query(
+        `insert into testimonies (user_id, category, body, media_type) values ($1, 'Answered Prayer', $2, 'text')`,
+        [userId, note ? `${title}\n${note}` : title],
+      );
+    }
+    // Once per person, even if it is undone and marked again.
+    await this.db.query(
+      `insert into notifications (user_id, type, payload)
+       select pi.user_id, 'prayer_answered', jsonb_build_object('prayerRequestId', pr.id, 'title', pr.title)
+       from prayer_requests pr
+       join prayer_interactions pi on pi.prayer_request_id = pr.id and pi.type = 'prayed'
+       where pr.id = $1 and pi.user_id <> pr.user_id and pr.visibility <> 'private'
+         and ${notBlocked('pi.user_id', 'pr.user_id')}
+         and not exists (select 1 from notifications n where n.user_id = pi.user_id and n.type = 'prayer_answered'
+           and n.payload->>'prayerRequestId' = pr.id::text)`,
+      [id],
+    );
+    return this.findOne(id, userId);
+  }
+
+  async unmarkAnswered(id: string, userId: string) {
+    const result = await this.db.query(
+      'update prayer_requests set answered_at = null, answer_note = null where id = $1 and user_id = $2 and deleted_at is null',
+      [id, userId],
+    );
+    if (!result.rowCount) throw new NotFoundException('Prayer request not found');
     return this.findOne(id, userId);
   }
 
@@ -274,6 +319,10 @@ export class PrayersService {
       likeCount: Number(row.like_count ?? 0),
       viewerHasLiked: Boolean(row.viewer_has_liked),
       commentCount: Number(row.comment_count ?? 0),
+      answeredAt: row.answered_at ?? null,
+      answerNote: row.answer_note ?? null,
+      // Only the person who wrote it needs reminding.
+      ...(row.is_anonymous && row.user_id === viewerId ? { isAnonymous: true } : {}),
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     };

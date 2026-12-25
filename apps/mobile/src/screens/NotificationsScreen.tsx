@@ -16,6 +16,10 @@ function describeNotification(n: { type: string; payload: any }): string {
       return `${n.payload?.fromName ?? 'Someone'} liked your prayer request`;
     case 'prayer_comment':
       return `${n.payload?.fromName ?? 'Someone'} commented on your prayer request`;
+    case 'prayer_answered':
+      return `A prayer you prayed for was answered: ${n.payload?.title ?? ''} 🎉`;
+    case 'challenge_started':
+      return `${n.payload?.groupName ?? 'Your group'} is starting a prayer challenge. Join in!`;
     case 'new_follower':
       return n.payload?.followerName ? `${n.payload.followerName} started following you` : 'You have a new follower';
     case 'room_live':
@@ -38,6 +42,10 @@ function openNotification(n: { type: string; payload: any }, navigation: any) {
   const roomId = n.payload?.roomId;
   if (roomId && (n.type === 'room_invited' || n.type === 'room_live')) {
     navigation.getParent()?.navigate('Live', { screen: 'Room', params: { roomId }, initial: false });
+    return;
+  }
+  if (n.payload?.challengeId) {
+    navigation.navigate('Challenge', { challengeId: n.payload.challengeId });
     return;
   }
   if (n.payload?.prayerRequestId) {

@@ -3,6 +3,8 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useMarkPrayed, useToggleLike } from '../api/prayers';
+import { useCurrentUser } from '../api/users';
+import AnswerPrayer from './AnswerPrayer';
 import Avatar from './Avatar';
 import ContentMenu from './ContentMenu';
 import FollowButton from './FollowButton';
@@ -14,6 +16,7 @@ export default function PrayerCard({ prayer, onOpen, onComment }: { prayer: any;
   const navigation = useNavigation<any>();
   const markPrayed = useMarkPrayed();
   const toggleLike = useToggleLike();
+  const { data: me } = useCurrentUser();
   const { author } = prayer;
   const comment = onComment ?? onOpen;
 
@@ -41,10 +44,19 @@ export default function PrayerCard({ prayer, onOpen, onComment }: { prayer: any;
           <Text style={styles.title} maxFontSizeMultiplier={1.4}>{prayer.title}</Text>
           <Text style={styles.text} maxFontSizeMultiplier={1.5}>{prayer.description}</Text>
         </TouchableOpacity>
+        {!!prayer.answeredAt && (
+          <View style={styles.answered}>
+            <Ionicons name="checkmark-circle" size={20} color={colors.success} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.answeredTitle}>God answered this prayer</Text>
+              {!!prayer.answerNote && <Text style={styles.text}>{prayer.answerNote}</Text>}
+            </View>
+          </View>
+        )}
         <Text style={styles.prayed}>{prayer.prayedCount} {prayer.prayedCount === 1 ? 'person' : 'people'} prayed</Text>
 
         <View style={styles.actions}>
-          <TouchableOpacity
+          {!prayer.answeredAt && <TouchableOpacity
             style={[styles.pray, prayer.viewerHasPrayed && styles.prayDone]}
             disabled={prayer.viewerHasPrayed || markPrayed.isPending}
             onPress={() => markPrayed.mutate(prayer)}
@@ -53,7 +65,7 @@ export default function PrayerCard({ prayer, onOpen, onComment }: { prayer: any;
             accessibilityState={{ disabled: prayer.viewerHasPrayed }}
           >
             <Text style={styles.prayText}>🙏 {prayer.viewerHasPrayed ? 'Prayed' : 'I Prayed'}</Text>
-          </TouchableOpacity>
+          </TouchableOpacity>}
           <TouchableOpacity
             style={styles.action} onPress={() => toggleLike.mutate(prayer)} disabled={toggleLike.isPending}
             accessibilityRole="button" accessibilityState={{ selected: prayer.viewerHasLiked }}
@@ -70,12 +82,15 @@ export default function PrayerCard({ prayer, onOpen, onComment }: { prayer: any;
             <Text style={styles.count}>{prayer.commentCount || 'Comment'}</Text>
           </TouchableOpacity>
         </View>
+        {!!author.id && author.id === me?.id && <AnswerPrayer prayer={prayer} />}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  answered: { flexDirection: 'row', gap: space.sm, backgroundColor: colors.parchmentDeep, borderRadius: radius.md, padding: space.md, marginTop: space.md },
+  answeredTitle: { color: colors.text, fontWeight: '700', fontSize: type.size.sm },
   card: {
     flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.lg,
     marginBottom: space.md, overflow: 'hidden', borderWidth: 1, borderColor: colors.cardBorder, ...shadow.card,

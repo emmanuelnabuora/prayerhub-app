@@ -30,6 +30,8 @@ import { features } from '../config/features';
 import AssistantScreen from '../screens/AssistantScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import ChallengeScreen from '../screens/ChallengeScreen';
+import StartChallengeScreen from '../screens/StartChallengeScreen';
 import DailyVerseScreen from '../screens/DailyVerseScreen';
 import { useDailyVerseReminder } from '../verse/reminder';
 import MiniPlayer from '../components/MiniPlayer';
@@ -80,6 +82,9 @@ function CommunityStackNavigator() {
       <CommunityStack.Screen name="GroupDetail" component={GroupDetailScreen} />
       <CommunityStack.Screen name="UserProfile" component={UserProfileScreen} />
       <CommunityStack.Screen name="PrayerDetail" component={PrayerDetailScreen} />
+      <CommunityStack.Screen name="Challenge" component={ChallengeScreen} />
+      <CommunityStack.Screen name="StartChallenge" component={StartChallengeScreen} />
+      <CommunityStack.Screen name="BibleReader" component={BibleReaderScreen} />
       <CommunityStack.Screen name="ManageGroup" component={ManageGroupScreen} />
       <CommunityStack.Screen name="JoinGroup" component={JoinGroupScreen} />
       <CommunityStack.Screen name="Organizations" component={OrganizationsScreen} />
@@ -115,6 +120,8 @@ function HomeStackNavigator() {
       <HomeStack.Screen name="UserProfile" component={UserProfileScreen} />
       <HomeStack.Screen name="PrayerDetail" component={PrayerDetailScreen} />
       <HomeStack.Screen name="BibleReader" component={BibleReaderScreen} />
+      <HomeStack.Screen name="Challenge" component={ChallengeScreen} />
+      <HomeStack.Screen name="StartChallenge" component={StartChallengeScreen} />
       <HomeStack.Screen name="Chat" component={ChatScreen} />
       {features.assistant && <HomeStack.Screen name="Assistant" component={AssistantScreen} />}
       <HomeStack.Screen name="Notifications" component={NotificationsScreen} />
@@ -135,6 +142,7 @@ export default function RootNavigator() {
       const { kind, ...verse } = invite;
       navigationRef.navigate('Home', { screen: 'BibleReader', params: verse, initial: false });
     }
+    if (invite?.kind === 'challenge') navigationRef.navigate('Home', { screen: 'Challenge', params: { challengeId: invite.challengeId }, initial: false });
     if (invite?.kind === 'room') navigationRef.navigate('Live', { screen: 'Room', params: { roomId: invite.roomId }, initial: false });
   }, [navigationRef]);
   useEffect(() => subscribeToInvites(openInvite), [openInvite]);

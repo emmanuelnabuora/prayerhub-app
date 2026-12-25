@@ -20,6 +20,7 @@ import { AdminModule } from './admin/admin.module';
 import { HealthModule } from './health/health.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { SearchModule } from './search/search.module';
+import { ChallengesModule } from './challenges/challenges.module';
 import { LegalModule } from './legal/legal.module';
 
 @Module({
@@ -44,6 +45,7 @@ import { LegalModule } from './legal/legal.module';
     AdminModule,
     NotificationsModule,
     SearchModule,
+    ChallengesModule,
     LegalModule,
   ],
 })

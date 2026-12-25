@@ -3,7 +3,7 @@ import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { limitOf, pageOf } from '../common/paging';
 import { PrayersService } from './prayers.service';
-import { CreatePrayerRequestDto, UpdatePrayerRequestDto, CreateCommentDto, PrayerFeedQueryDto } from './dto';
+import { CreatePrayerRequestDto, UpdatePrayerRequestDto, CreateCommentDto, AnswerPrayerDto, PrayerFeedQueryDto } from './dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('prayers')
@@ -44,6 +44,16 @@ export class PrayersController {
   @Post(':id/pray')
   markPrayed(@Param('id') id: string, @Req() req: any) {
     return this.prayersService.markPrayed(id, req.user.userId);
+  }
+
+  @Post(':id/answered')
+  markAnswered(@Param('id') id: string, @Req() req: any, @Body() dto: AnswerPrayerDto) {
+    return this.prayersService.markAnswered(id, req.user.userId, dto);
+  }
+
+  @Delete(':id/answered')
+  unmarkAnswered(@Param('id') id: string, @Req() req: any) {
+    return this.prayersService.unmarkAnswered(id, req.user.userId);
   }
 
   @Post(':id/like')

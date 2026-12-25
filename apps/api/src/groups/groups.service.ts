@@ -368,7 +368,7 @@ export class GroupsService {
     }
     const result = await this.db.query(
       `select gm.user_id, gm.role, gm.joined_at, u.username, u.display_name, u.avatar_url
-       from group_members gm join users u on u.id = gm.user_id
+       from group_members gm join users u on u.id = gm.user_id and u.deleted_at is null
        where gm.group_id = $1
        order by (gm.role = 'leader') desc, (gm.role = 'moderator') desc, gm.joined_at asc`,
       [id],

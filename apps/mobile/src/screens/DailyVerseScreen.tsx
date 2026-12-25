@@ -21,7 +21,7 @@ export default function DailyVerseScreen() {
         <View style={[styles.card, styles.row]}>
           <View style={{ flex: 1 }}>
             <Text style={styles.title}>Send me a verse each day</Text>
-            <Text style={styles.help}>It arrives as a notification, even when PrayerHub is closed or you're offline.</Text>
+            <Text style={styles.help}>It arrives as a notification, even when PrayerHub is closed or you're offline. During a prayer challenge, you'll get that day's prayer instead.</Text>
           </View>
           <Switch
             value={reminder.enabled} onValueChange={(enabled) => change({ enabled })} disabled={setReminder.isPending}

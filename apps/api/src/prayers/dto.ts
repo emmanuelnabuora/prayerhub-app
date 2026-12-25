@@ -25,6 +25,11 @@ export class UpdatePrayerRequestDto {
   @IsOptional() @IsIn(VISIBILITIES) visibility?: (typeof VISIBILITIES)[number];
 }
 
+export class AnswerPrayerDto {
+  @IsOptional() @IsString() @MaxLength(1000) note?: string;
+  @IsOptional() @IsBoolean() shareTestimony?: boolean;
+}
+
 export class CreateCommentDto {
   @Matches(/\S/, { message: 'Please write a comment first' }) @MaxLength(1000) body: string;
 }

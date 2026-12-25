@@ -13,6 +13,7 @@ import { useFeed, useTestimonies } from '../api/social';
 import { useCurrentUser } from '../api/users';
 import { memberCountLabel } from '../config/groups';
 import AuthorLink from '../components/AuthorLink';
+import { HomeChallenges } from '../components/ChallengeCard';
 import DailyVerseCard from '../components/DailyVerseCard';
 import GettingStarted from '../components/GettingStarted';
 import PrayerCard from '../components/PrayerCard';
@@ -50,6 +51,7 @@ export default function HomeScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[colors.flame]} tintColor={colors.flame} />}
       >
         <DailyVerseCard />
+        <HomeChallenges />
         <PrayingNow />
         <NeedsPrayer />
         <GettingStarted />

@@ -65,6 +65,27 @@ export function useMarkPrayed() {
   );
 }
 
+// The server's copy replaces every loaded one.
+function useAnswered<T>(send: (vars: T) => Promise<any>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: send,
+    onSuccess: (saved) => {
+      patchPrayers(queryClient, (p) => p.id === saved.id, () => saved);
+      queryClient.invalidateQueries({ queryKey: ['testimonies'] });
+    },
+  });
+}
+
+export function useMarkAnsweredPrayer() {
+  return useAnswered(async ({ id, ...answer }: { id: string; note: string; shareTestimony: boolean }) =>
+    (await api.post(`/prayers/${id}/answered`, answer)).data);
+}
+
+export function useUnmarkAnsweredPrayer() {
+  return useAnswered(async (id: string) => (await api.delete(`/prayers/${id}/answered`)).data);
+}
+
 export function useToggleLike() {
   return usePrayerAction(
     async (prayer) => (prayer.viewerHasLiked ? await api.delete(`/prayers/${prayer.id}/like`) : await api.post(`/prayers/${prayer.id}/like`)).data,

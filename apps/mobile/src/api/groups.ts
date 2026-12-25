@@ -54,6 +54,7 @@ export function useJoinGroup() {
     mutationFn: async (groupId: string) => (await api.post(`/groups/${groupId}/join`)).data,
     onSuccess: (_data, groupId) => {
       queryClient.invalidateQueries({ queryKey: ['groups'] });
+      queryClient.invalidateQueries({ queryKey: ['challenges'] });
       queryClient.invalidateQueries({ queryKey: ['users', 'me'] });
     },
   });
@@ -96,6 +97,7 @@ function useGroupAction<T>(action: (vars: T) => Promise<any>) {
     mutationFn: action,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['groups'] });
+      queryClient.invalidateQueries({ queryKey: ['challenges'] });
       queryClient.invalidateQueries({ queryKey: ['users', 'me'] });
     },
   });

@@ -3,6 +3,9 @@ import { AppState, Platform } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
+import { Challenge, useChallenges } from '../api/challenges';
+import { dayNumber } from '../challenges/dates';
+import { CHALLENGE_PLANS } from '../config/challenges';
 import { dailyVerse } from '../config/dailyVerses';
 import { openWhenReady, VerseTarget } from '../invites/inviteLinks';
 
@@ -13,6 +16,7 @@ import { openWhenReady, VerseTarget } from '../invites/inviteLinks';
 const DAYS_AHEAD = 60;
 const CHANNEL = 'daily-verse';
 const STORAGE_KEY = 'dailyVerseReminder';
+const CHALLENGES_KEY = 'challengeReminders';
 const QUERY_KEY = ['device', 'verse-reminder'];
 
 // null means this person has never been asked.
@@ -39,16 +43,39 @@ async function read(): Promise<Reminder> {
   }
 }
 
+// Challenges are remembered on the phone, so their days can be planned offline too.
+type Saved = Pick<Challenge, 'id' | 'plan' | 'startDate'>;
+
+async function savedChallenges(): Promise<Saved[]> {
+  try {
+    return JSON.parse((await SecureStore.getItemAsync(CHALLENGES_KEY)) ?? '[]');
+  } catch {
+    return [];
+  }
+}
+
+// During a challenge its prayer for the day takes the place of the daily verse, so
+// there is only ever one notification a day.
+function contentFor(when: Date, challenges: Saved[]) {
+  for (const { id, plan: name, startDate } of challenges) {
+    const day = dayNumber(startDate, when);
+    const today = day >= 1 ? CHALLENGE_PLANS[name]?.days[day - 1] : undefined;
+    if (today) return { title: `Day ${day}: ${today.title}`, body: today.focus, data: { kind: 'challenge', challengeId: id } };
+  }
+  const { label, text, ...target } = dailyVerse(when);
+  return { title: label, body: text, data: { kind: 'verse', ...target } };
+}
+
 async function plan(reminder: Reminder) {
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (!reminder?.enabled) return;
+  const challenges = await savedChallenges();
   const now = new Date();
   for (let i = 0; i < DAYS_AHEAD; i++) {
     const when = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, reminder.hour);
     if (when <= now) continue;
-    const { label, text, ...target } = dailyVerse(when);
     await Notifications.scheduleNotificationAsync({
-      content: { title: label, body: text, data: { kind: 'verse', ...target } },
+      content: contentFor(when, challenges),
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when, channelId: CHANNEL },
     });
   }
@@ -98,6 +125,19 @@ export function useSetReminder() {
 
 // Keeps the next 60 days planned. Used once, while someone is signed in.
 export function useDailyVerseReminder() {
+  const { data: challenges } = useChallenges();
+  useEffect(() => {
+    if (!challenges) return;
+    const update = async () => {
+      const next = JSON.stringify(challenges.slice(0, 10).map(({ id, plan: name, startDate }) => ({ id, plan: name, startDate })));
+      if (next === ((await SecureStore.getItemAsync(CHALLENGES_KEY)) ?? '[]')) return;
+      await SecureStore.setItemAsync(CHALLENGES_KEY, next);
+      const reminder = await read();
+      if (reminder?.enabled) await replan(reminder);
+    };
+    update().catch(() => undefined);
+  }, [challenges]);
+
   useEffect(() => {
     let lastDay = '';
     const topUp = async () => {
@@ -121,11 +161,13 @@ export function useVerseNotificationTaps() {
   useEffect(() => {
     let handled = '';
     const open = (response: Notifications.NotificationResponse | null) => {
-      const data = response?.notification.request.content.data as ({ kind?: string } & VerseTarget) | undefined;
+      const data = response?.notification.request.content.data as ({ kind?: string; challengeId?: string } & VerseTarget) | undefined;
       const id = response?.notification.request.identifier ?? '';
-      if (data?.kind !== 'verse' || id === handled) return;
+      if (!data || id === handled) return;
+      if (data.kind === 'challenge' && data.challengeId) openWhenReady({ kind: 'challenge', challengeId: data.challengeId });
+      else if (data.kind === 'verse') openWhenReady({ kind: 'verse', bookId: data.bookId, chapter: data.chapter, verseStart: data.verseStart, verseEnd: data.verseEnd });
+      else return;
       handled = id;
-      openWhenReady({ kind: 'verse', bookId: data.bookId, chapter: data.chapter, verseStart: data.verseStart, verseEnd: data.verseEnd });
       Notifications.clearLastNotificationResponse();
     };
     open(Notifications.getLastNotificationResponse());

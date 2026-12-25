@@ -6,6 +6,7 @@ import { useCreatePrayerRequest, useGroupPrayers } from '../api/prayers';
 import { errorText } from '../api/errors';
 import { groupTypeLabel, memberCountLabel, visibilityLabel } from '../config/groups';
 import AuthorLink from '../components/AuthorLink';
+import { GroupChallenge } from '../components/ChallengeCard';
 import ContentMenu from '../components/ContentMenu';
 import FlameMark from '../components/FlameMark';
 import GroupActions from '../components/GroupActions';
@@ -48,6 +49,7 @@ export default function GroupDetailScreen({ route, navigation }: any) {
         </Text>
       )}
       <GroupActions group={group} justCreated={justCreated} />
+      {group.isMember && <GroupChallenge group={group} />}
     </View>
   );
 
