@@ -1,21 +1,14 @@
 import React, { useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, TextInput, Modal, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
-import { usePrayerFeed, useMarkPrayed, useCreatePrayerRequest } from '../api/prayers';
-import { colors, type, space, radius, shadow } from '../theme';
+import { usePrayerFeed, useCreatePrayerRequest } from '../api/prayers';
+import { colors, type, space, radius } from '../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
-import Avatar from '../components/Avatar';
-import ContentMenu from '../components/ContentMenu';
+import PrayerCard from '../components/PrayerCard';
 
-// Prayer cards echo the landing page's corkboard note cards — a warm card
-// with a small accent tab, handwritten-feeling italic Fraunces for the
-// prayer's own words, and a quiet "I Prayed" interaction rather than a loud
-// like button, matching the product's explicit "avoid popularity contests"
-// principle for sensitive prayer content.
-export default function PrayScreen() {
+export default function PrayScreen({ navigation }: any) {
   const { data: prayers, isLoading, isFetchingNextPage, listProps } = usePrayerFeed();
-  const markPrayed = useMarkPrayed();
   const [modalVisible, setModalVisible] = useState(false);
 
   return (
@@ -43,43 +36,13 @@ export default function PrayScreen() {
           contentContainerStyle={{ padding: space.lg }}
           renderItem={({ item, index }) => (
             <FadeInView delay={Math.min(index, 6) * 40}>
-              <View style={styles.card}>
-                <View style={styles.cardAccent} accessibilityElementsHidden importantForAccessibility="no" />
-                <View style={styles.cardBody}>
-                  <View style={styles.cardTop}>
-                    <View style={styles.authorRow}>
-                      {!item.author.anonymous && <Avatar value={item.author.avatarUrl} name={item.author.displayName} size={28} />}
-                      <Text style={styles.cardAuthor} numberOfLines={1}>
-                        {item.author.anonymous ? 'Anonymous' : item.author.displayName}
-                      </Text>
-                    </View>
-                    <ContentMenu targetType="prayer_request" targetId={item.id} author={item.author} label="prayer request" />
-                  </View>
-                  <Text style={styles.cardTitle} maxFontSizeMultiplier={1.4}>{item.title}</Text>
-                  <Text style={styles.cardText} maxFontSizeMultiplier={1.5}>{item.description}</Text>
-                  <View style={styles.cardFooter}>
-                    <TouchableOpacity
-                      style={[styles.prayButton, item.viewerHasPrayed && styles.prayButtonActive]}
-                      disabled={item.viewerHasPrayed}
-                      onPress={() => markPrayed.mutate(item.id)}
-                      accessibilityRole="button"
-                      accessibilityLabel={item.viewerHasPrayed ? 'You have prayed for this request' : 'Mark that you prayed for this request'}
-                      accessibilityState={{ disabled: item.viewerHasPrayed }}
-                    >
-                      <Text style={styles.prayButtonText}>
-                        🙏 {item.viewerHasPrayed ? 'Prayed' : 'I Prayed'}
-                      </Text>
-                    </TouchableOpacity>
-                    <Text style={styles.prayedCount}>{item.prayedCount} people prayed</Text>
-                  </View>
-                </View>
-              </View>
+              <PrayerCard prayer={item} onOpen={() => navigation.navigate('PrayerDetail', { prayerId: item.id })} />
             </FadeInView>
           )}
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <FlameMark size={32} />
-              <Text style={styles.emptyText}>No prayer requests yet — be the first to share one.</Text>
+              <Text style={styles.emptyText}>No prayer requests yet. Be the first to share one.</Text>
             </View>
           }
         />
@@ -171,25 +134,6 @@ const styles = StyleSheet.create({
   newButton: { backgroundColor: colors.flame, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.pill },
   newButtonText: { color: '#fff', fontWeight: '700', fontSize: type.size.sm },
   loadingState: { alignItems: 'center', marginTop: 60 },
-  card: {
-    flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.lg,
-    marginBottom: space.md, overflow: 'hidden', borderWidth: 1, borderColor: colors.cardBorder, ...shadow.card,
-  },
-  cardAccent: { width: 4, backgroundColor: colors.flame },
-  cardBody: { flex: 1, padding: space.lg },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  authorRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.sm },
-  cardAuthor: { flexShrink: 1, color: colors.mutedText, fontSize: type.size.sm, fontWeight: '600' },
-  cardTitle: { fontFamily: type.fontFamily.display, fontSize: type.size.md, color: colors.text, marginBottom: 6 },
-  cardText: {
-    color: colors.text, marginBottom: space.md, fontSize: type.size.base,
-    lineHeight: type.size.base * type.lineHeight.normal,
-  },
-  cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  prayButton: { backgroundColor: colors.parchment, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6 },
-  prayButtonActive: { backgroundColor: colors.flameGlow },
-  prayButtonText: { color: colors.indigo, fontWeight: '700', fontSize: type.size.sm },
-  prayedCount: { color: colors.mutedText, fontSize: type.size.xs },
   emptyState: { alignItems: 'center', marginTop: 60, paddingHorizontal: space.xl },
   emptyText: { textAlign: 'center', color: colors.mutedText, marginTop: space.md, fontSize: type.size.base },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(31,30,51,0.45)', justifyContent: 'center', alignItems: 'center', padding: space.lg },

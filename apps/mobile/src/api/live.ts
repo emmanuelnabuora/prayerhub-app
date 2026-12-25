@@ -1,6 +1,25 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from './client';
 
+export type RoomInvitees = { userIds?: string[]; groupIds?: string[] };
+
+export function useInvitable() {
+  return useQuery({
+    queryKey: ['live', 'invitable'],
+    queryFn: async () => (await api.get('/live/invitable')).data as {
+      groups: { id: string; name: string; memberCount: number }[];
+      people: { id: string; username: string; displayName: string; avatarUrl: string | null }[];
+    },
+  });
+}
+
+export function useInviteToRoom(roomId: string) {
+  return useMutation({
+    mutationFn: async (invitees: RoomInvitees) =>
+      (await api.post(`/live/rooms/${roomId}/invite`, invitees)).data as { invited: number },
+  });
+}
+
 export function useLiveRooms() {
   return useQuery({
     queryKey: ['live', 'rooms'],
@@ -12,7 +31,7 @@ export function useLiveRooms() {
 export function useCreateRoom() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (room: { title: string; topic?: string; scheduledFor?: string }) =>
+    mutationFn: async (room: { title: string; topic?: string; scheduledFor?: string } & RoomInvitees) =>
       (await api.post('/live/rooms', room)).data,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['live', 'rooms'] }),
   });

@@ -31,7 +31,7 @@ export default function MiniPlayer() {
     return findDeepestRoute(state);
   });
 
-  if (!activeRoom || currentRouteName === 'Room') return null;
+  if (!activeRoom || currentRouteName === 'Room' || currentRouteName === 'InviteToRoom') return null;
 
   return (
     <View style={[styles.container, { bottom: TAB_BAR_HEIGHT + insets.bottom + space.sm }]}>

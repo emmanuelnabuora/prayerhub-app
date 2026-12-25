@@ -6,12 +6,16 @@ import { notBlocked } from '../common/block-filter';
 import { CreateGroupDto, UpdateGroupDto, ChangeMemberRoleDto, SetScheduleDto, PostDiscussionDto } from './dto';
 import { NotificationsService } from '../notifications/notifications.service';
 
-// Visibility rules for discovery, mirroring the same defense-in-depth pattern used
-// for prayer_requests: private/invite_only groups are only ever returned if the
-// viewer is already a member, enforced in SQL, not just by hiding a "join" button.
+// Which groups someone ($1) can see, enforced in SQL rather than by hiding buttons:
+// their own; public groups, which anyone can join; and private groups, which
+// anyone can ask to join. Invite-only groups are never shown to outsiders.
 const DISCOVERY_CLAUSE = `
-  (g.visibility = 'public' or exists (
-     select 1 from group_members gm where gm.group_id = g.id and gm.user_id = $1))
+  (exists (select 1 from group_members gm where gm.group_id = g.id and gm.user_id = $1)
+   or (g.visibility in ('public', 'private') and ${notBlocked('$1', 'g.owner_id')}))
+`;
+const VIEWER_ASKED = `
+  exists(select 1 from group_invites gi where gi.group_id = g.id and gi.invited_user_id = $1
+           and gi.invited_by = $1 and gi.status = 'pending') as request_pending
 `;
 
 // Invite codes avoid letters and numbers that look alike (0/O, 1/I/L).
@@ -47,7 +51,8 @@ export class GroupsService {
     const result = await this.db.query(
       `select g.*, u.display_name as owner_name,
               (select count(*) from group_members gm where gm.group_id = g.id) as member_count,
-              exists(select 1 from group_members gm where gm.group_id = g.id and gm.user_id = $1) as is_member
+              exists(select 1 from group_members gm where gm.group_id = g.id and gm.user_id = $1) as is_member,
+              ${VIEWER_ASKED}
        from groups g
        join users u on u.id = g.owner_id
        where g.deleted_at is null and ${DISCOVERY_CLAUSE}
@@ -79,6 +84,7 @@ export class GroupsService {
               (select count(*) from group_members gm where gm.group_id = g.id) as member_count,
               exists(select 1 from group_members gm where gm.group_id = g.id and gm.user_id = $1) as is_member,
               (select role from group_members gm where gm.group_id = g.id and gm.user_id = $1) as viewer_role,
+              ${VIEWER_ASKED},
               (select count(*) from group_invites gi join users ru on ru.id = gi.invited_user_id
                  where gi.group_id = g.id and gi.status = 'pending' and gi.invited_by = gi.invited_user_id
                    and ru.deleted_at is null and ru.suspended_at is null) as pending_requests
@@ -138,8 +144,7 @@ export class GroupsService {
     return { code, url: inviteUrl(code) };
   }
 
-  // What someone with a link sees before joining. Private groups can't be found
-  // any other way, so this shows only what is needed to decide.
+  // What someone with a link sees before joining: only what is needed to decide.
   async previewInvite(code: string, userId: string) {
     const group = await this.findByCode(code, userId);
     const pending = await this.pendingRequest(group.id, userId);
@@ -224,9 +229,8 @@ export class GroupsService {
     }
   }
 
-  // Public groups: instant join. Private/invite-only: creates a pending self-request
-  // that a leader must approve (see approveJoinRequest). This keeps one consistent
-  // table (group_invites) for both leader-issued invites and member-issued requests.
+  // From Discover or search: public groups join straight away, private groups send
+  // the leaders a request, and invite-only groups need their link.
   async join(id: string, userId: string) {
     const group = await this.db.query('select name, visibility from groups where id = $1 and deleted_at is null', [id]);
     if (!group.rowCount) throw new NotFoundException('Group not found');
@@ -236,6 +240,9 @@ export class GroupsService {
     );
     if (existing.rowCount) throw new ConflictException('Already a member');
 
+    if (group.rows[0].visibility === 'invite_only') {
+      throw new ForbiddenException('You need an invite link to join this group');
+    }
     if (group.rows[0].visibility === 'public') {
       await this.db.query(
         `insert into group_members (group_id, user_id, role) values ($1, $2, 'member')`,
@@ -325,7 +332,10 @@ export class GroupsService {
   }
 
   async listMembers(id: string, userId: string) {
-    await this.findOne(id, userId); // enforces visibility
+    const group = await this.findOne(id, userId);
+    if (!group.isMember && group.visibility !== 'public') {
+      throw new ForbiddenException('Only members can see who is in this group');
+    }
     const result = await this.db.query(
       `select gm.user_id, gm.role, gm.joined_at, u.username, u.display_name, u.avatar_url
        from group_members gm join users u on u.id = gm.user_id
@@ -420,9 +430,11 @@ export class GroupsService {
       ownerName: row.owner_name,
       memberCount: Number(row.member_count ?? 0),
       isMember: Boolean(row.is_member),
+      requestPending: Boolean(row.request_pending) && !row.is_member,
       viewerRole: row.viewer_role ?? null,
       pendingRequests: row.viewer_role === 'leader' || row.viewer_role === 'moderator' ? Number(row.pending_requests ?? 0) : 0,
-      recurringSchedule: row.recurring_schedule ?? null,
+      // When a private group meets is for its members.
+      recurringSchedule: row.is_member || row.visibility === 'public' ? row.recurring_schedule ?? null : null,
       createdAt: row.created_at,
     };
   }

@@ -1,16 +1,31 @@
-import { Alert, Share } from 'react-native';
+import { Alert } from 'react-native';
 import { api } from '../api/client';
 import { errorText } from '../api/errors';
+import { roomLink } from './inviteLinks';
+import { openInviteSheet } from './inviteSheet';
 
-// Opens the phone's own share menu (WhatsApp, text, email...) with the group's link.
 export async function shareInvite(group: { id: string; name: string }) {
   try {
     const { data } = await api.get(`/groups/${group.id}/invite-link`);
-    await Share.share({
-      title: `Join ${group.name} on PrayerHub`,
+    openInviteSheet({
+      title: `Invite to ${group.name}`,
       message: `Join my group "${group.name}" on PrayerHub: ${data.url}`,
     });
   } catch (error) {
-    Alert.alert("Couldn't share the invite link", errorText(error));
+    Alert.alert("Couldn't get the invite link", errorText(error));
   }
+}
+
+export function shareRoom(room: { id: string; title: string }) {
+  openInviteSheet({
+    title: `Invite to ${room.title}`,
+    message: `Come and pray with me now in "${room.title}" on PrayerHub: ${roomLink(room.id)}`,
+  });
+}
+
+export function inviteFriends() {
+  openInviteSheet({
+    title: 'Invite friends to PrayerHub',
+    message: 'Join me on PrayerHub, where we can share prayer requests and pray together: https://prayerhub.io',
+  });
 }

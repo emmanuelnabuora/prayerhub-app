@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, TextInput, Modal, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useGroup, useGroupMembers, useJoinGroup, useGroupDiscussions, usePostDiscussion } from '../api/groups';
+import { useGroup, useGroupMembers, useGroupDiscussions, usePostDiscussion } from '../api/groups';
 import { useCreatePrayerRequest } from '../api/prayers';
 import { colors, type, space, radius, shadow } from '../theme';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
 import ContentMenu from '../components/ContentMenu';
 import GroupActions from '../components/GroupActions';
+import JoinGroupButton from '../components/JoinGroupButton';
 import GroupMemberRow from '../components/GroupMemberRow';
 import Avatar from '../components/Avatar';
 import { groupTypeLabel, memberCountLabel, visibilityLabel } from '../config/groups';
@@ -21,8 +22,7 @@ export default function GroupDetailScreen({ route, navigation }: any) {
   const { groupId, justCreated } = route.params;
   const insets = useSafeAreaInsets();
   const { data: group, isLoading, error } = useGroup(groupId);
-  const { data: members } = useGroupMembers(groupId);
-  const joinGroup = useJoinGroup();
+  const { data: members } = useGroupMembers(group && (group.isMember || group.visibility === 'public') ? groupId : undefined);
   const createPrayer = useCreatePrayerRequest();
   const [requestModalVisible, setRequestModalVisible] = useState(false);
   const [requestText, setRequestText] = useState('');
@@ -64,16 +64,7 @@ export default function GroupDetailScreen({ route, navigation }: any) {
               </View>
             )}
             {!group.isMember ? (
-              <TouchableOpacity
-                style={styles.primaryButton}
-                onPress={() => joinGroup.mutate(groupId)}
-                accessibilityRole="button"
-                accessibilityLabel={group.visibility === 'public' ? `Join ${group.name}` : `Request to join ${group.name}`}
-              >
-                <Text style={styles.primaryButtonText}>
-                  {group.visibility === 'public' ? 'Join Group' : 'Request to Join'}
-                </Text>
-              </TouchableOpacity>
+              <JoinGroupButton group={group} large />
             ) : (
               <TouchableOpacity
                 style={styles.primaryButton}
@@ -86,7 +77,7 @@ export default function GroupDetailScreen({ route, navigation }: any) {
             )}
           </View>
         </FadeInView>
-        <Text style={styles.sectionTitle}>Members</Text>
+        {!!members && <Text style={styles.sectionTitle}>Members</Text>}
         <FlatList
           data={members}
           keyExtractor={(m: any) => m.user_id}
@@ -148,14 +139,7 @@ export default function GroupDetailScreen({ route, navigation }: any) {
             </View>
           )}
           {!group.isMember && (
-            <TouchableOpacity
-              style={styles.primaryButton}
-              onPress={() => joinGroup.mutate(groupId)}
-              accessibilityRole="button"
-              accessibilityLabel="Join Study"
-            >
-              <Text style={styles.primaryButtonText}>Join Study</Text>
-            </TouchableOpacity>
+            <JoinGroupButton group={group} large />
           )}
         </View>
       )}
@@ -177,6 +161,7 @@ export default function GroupDetailScreen({ route, navigation }: any) {
           renderItem={({ item }: any) => (
             <GroupMemberRow member={item} groupId={groupId} viewerRole={group.viewerRole} />
           )}
+          ListEmptyComponent={<Text style={styles.emptyTabText}>Only members can see who is in this group.</Text>}
         />
       )}
     </View>

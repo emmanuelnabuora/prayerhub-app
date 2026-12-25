@@ -2,7 +2,7 @@ import { Body, Controller, Get, Param, Post, Req, UseGuards } from '@nestjs/comm
 import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { LiveRoomsService } from './live.service';
-import { CreateRoomDto, RoomRoleChangeDto, RemoveParticipantDto } from './dto';
+import { CreateRoomDto, InviteToRoomDto, RoomRoleChangeDto, RemoveParticipantDto } from './dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('live')
@@ -12,6 +12,16 @@ export class LiveController {
   @Get('rooms')
   list(@Req() req: any) {
     return this.liveRoomsService.list(req.user.userId);
+  }
+
+  @Get('invitable')
+  invitable(@Req() req: any) {
+    return this.liveRoomsService.invitable(req.user.userId);
+  }
+
+  @Post('rooms/:id/invite')
+  invite(@Param('id') id: string, @Req() req: any, @Body() dto: InviteToRoomDto) {
+    return this.liveRoomsService.invite(id, req.user.userId, dto);
   }
 
   @Post('rooms')

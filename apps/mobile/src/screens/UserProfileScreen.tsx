@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/client';
-import { useFollowUser } from '../api/social';
+import FollowButton from '../components/FollowButton';
 import { useStartDirectConversation } from '../api/messages';
 import { useBlockUser } from '../api/users';
 import { colors, type, space, radius } from '../theme';
@@ -17,7 +17,6 @@ export default function UserProfileScreen({ route, navigation }: any) {
     queryKey: ['user', userId],
     queryFn: async () => (await api.get(`/users/${userId}`)).data,
   });
-  const followUser = useFollowUser();
   const startConversation = useStartDirectConversation();
   const blockUser = useBlockUser();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -78,19 +77,12 @@ export default function UserProfileScreen({ route, navigation }: any) {
         <Text style={styles.username}>@{user.username}</Text>
         {!!user.bio && <Text style={styles.bio}>{user.bio}</Text>}
         <View style={styles.buttonRow}>
-          <TouchableOpacity
-            style={styles.followButton}
-            onPress={() => followUser.mutate(userId)}
-            accessibilityRole="button"
-            accessibilityLabel={`Follow ${user.displayName}`}
-          >
-            <Text style={styles.followButtonText}>Follow</Text>
-          </TouchableOpacity>
+          <FollowButton user={user} large />
           <TouchableOpacity
             style={styles.messageButton}
             onPress={() =>
               startConversation.mutate(userId, {
-                onSuccess: (conversation) => navigation.navigate('Chat', { conversationId: conversation.id }),
+                onSuccess: (conversation) => navigation.navigate('Home', { screen: 'Chat', initial: false, params: { conversationId: conversation.id } }),
               })
             }
             accessibilityRole="button"
@@ -129,8 +121,6 @@ const styles = StyleSheet.create({
   username: { color: colors.mutedText, marginBottom: space.md, textAlign: 'center' },
   bio: { color: colors.text, textAlign: 'center', paddingHorizontal: space.xl, marginBottom: space.lg },
   buttonRow: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
-  followButton: { backgroundColor: colors.indigo, borderRadius: radius.pill, paddingHorizontal: space.xl, paddingVertical: space.sm },
-  followButtonText: { color: '#fff', fontWeight: '700' },
   messageButton: { backgroundColor: colors.flame, borderRadius: radius.pill, paddingHorizontal: space.xl, paddingVertical: space.sm },
   messageButtonText: { color: '#fff', fontWeight: '700' },
 });

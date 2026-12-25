@@ -7,6 +7,7 @@ import { colors, type, space, radius, shadow } from '../theme';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
 import Avatar from '../components/Avatar';
+import { inviteFriends } from '../invites/shareInvite';
 
 export default function ProfileScreen({ navigation }: any) {
   const { data: user, isLoading } = useCurrentUser();
@@ -79,6 +80,16 @@ export default function ProfileScreen({ navigation }: any) {
         >
           <Text style={styles.rowIcon}>💬</Text>
           <Text style={styles.rowText}>Messages</Text>
+          <Text style={styles.chevron}>›</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.row}
+          onPress={inviteFriends}
+          accessibilityRole="button"
+          accessibilityLabel="Invite friends"
+        >
+          <Text style={styles.rowIcon}>💌</Text>
+          <Text style={styles.rowText}>Invite Friends</Text>
           <Text style={styles.chevron}>›</Text>
         </TouchableOpacity>
         <TouchableOpacity

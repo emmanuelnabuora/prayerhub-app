@@ -1,14 +1,12 @@
-import React, { useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, TextInput, Modal, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
-import { useLiveRooms, useCreateRoom } from '../api/live';
+import React from 'react';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
+import { useLiveRooms } from '../api/live';
 import { colors, type, space, radius, shadow } from '../theme';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
 
 export default function LiveScreen({ navigation }: any) {
   const { data: rooms, isLoading } = useLiveRooms();
-  const [modalVisible, setModalVisible] = useState(false);
 
   return (
     <View style={styles.container}>
@@ -16,7 +14,7 @@ export default function LiveScreen({ navigation }: any) {
         <Text style={styles.headerTitle}>Live Prayer</Text>
         <TouchableOpacity
           style={styles.newButton}
-          onPress={() => setModalVisible(true)}
+          onPress={() => navigation.navigate('StartRoom')}
           accessibilityRole="button"
           accessibilityLabel="Start a new prayer room"
         >
@@ -55,57 +53,13 @@ export default function LiveScreen({ navigation }: any) {
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <FlameMark size={32} />
-              <Text style={styles.emptyText}>No prayer rooms right now — start one.</Text>
+              <Text style={styles.emptyText}>No prayer rooms right now. Start one and invite people to join you.</Text>
             </View>
           }
         />
       )}
 
-      <NewRoomModal visible={modalVisible} onClose={() => setModalVisible(false)} onCreated={(id) => navigation.navigate('Room', { roomId: id })} />
     </View>
-  );
-}
-
-function NewRoomModal({ visible, onClose, onCreated }: { visible: boolean; onClose: () => void; onCreated: (id: string) => void }) {
-  const insets = useSafeAreaInsets();
-  const [title, setTitle] = useState('');
-  const [topic, setTopic] = useState('Morning Prayer');
-  const createRoom = useCreateRoom();
-
-  const submit = () => {
-    if (!title.trim()) return;
-    Keyboard.dismiss();
-    createRoom.mutate(
-      { title, topic },
-      { onSuccess: (room) => { setTitle(''); onClose(); onCreated(room.id); } },
-    );
-  };
-
-  return (
-    <Modal visible={visible} animationType="slide" transparent>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.modalOverlay}
-      >
-        <View style={[styles.modalCard, { paddingBottom: space.xl + insets.bottom }]}>
-          <Text style={styles.modalTitle}>Start a Prayer Room</Text>
-          <TextInput style={styles.input} placeholder="Room title" value={title} onChangeText={setTitle} accessibilityLabel="Room title" />
-          <TextInput style={styles.input} placeholder="Topic (e.g. Healing Prayer)" value={topic} onChangeText={setTopic} accessibilityLabel="Room topic" />
-          <TouchableOpacity
-            style={styles.submitButton}
-            onPress={submit}
-            disabled={createRoom.isPending}
-            accessibilityRole="button"
-            accessibilityLabel="Go live"
-          >
-            {createRoom.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitButtonText}>Go Live</Text>}
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => { Keyboard.dismiss(); onClose(); }} accessibilityRole="button" accessibilityLabel="Cancel">
-            <Text style={styles.cancelText}>Cancel</Text>
-          </TouchableOpacity>
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
   );
 }
 
@@ -128,11 +82,4 @@ const styles = StyleSheet.create({
   cardMeta: { color: colors.mutedText, fontSize: type.size.sm },
   emptyState: { alignItems: 'center', marginTop: 60, paddingHorizontal: space.xl },
   emptyText: { textAlign: 'center', color: colors.mutedText, marginTop: space.md, fontSize: type.size.base },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(31,30,51,0.45)', justifyContent: 'center', alignItems: 'center', padding: space.lg },
-  modalCard: { backgroundColor: colors.card, borderRadius: radius.xl, padding: space.xl, width: '100%', maxWidth: 420 },
-  modalTitle: { fontFamily: type.fontFamily.display, fontSize: type.size.lg, marginBottom: space.md, color: colors.indigo },
-  input: { borderWidth: 1, borderColor: colors.divider, borderRadius: radius.sm, padding: space.md, marginBottom: space.sm },
-  submitButton: { backgroundColor: colors.indigo, borderRadius: radius.md, padding: space.md, alignItems: 'center', marginBottom: space.sm },
-  submitButtonText: { color: '#fff', fontWeight: '700' },
-  cancelText: { textAlign: 'center', color: colors.mutedText },
 });

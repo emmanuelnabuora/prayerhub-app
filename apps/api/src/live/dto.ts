@@ -1,6 +1,12 @@
-import { IsBoolean, IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
-export class CreateRoomDto {
+// Who to invite: people one by one, whole groups, or both.
+export class InviteToRoomDto {
+  @IsOptional() @IsArray() @ArrayMaxSize(100) @IsUUID('all', { each: true }) userIds?: string[];
+  @IsOptional() @IsArray() @ArrayMaxSize(10) @IsUUID('all', { each: true }) groupIds?: string[];
+}
+
+export class CreateRoomDto extends InviteToRoomDto {
   @IsString() @MaxLength(120) title: string;
   @IsOptional() @IsString() topic?: string;
   @IsOptional() @IsUUID() groupId?: string;

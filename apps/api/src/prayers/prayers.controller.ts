@@ -41,6 +41,21 @@ export class PrayersController {
     return this.prayersService.markPrayed(id, req.user.userId);
   }
 
+  @Post(':id/like')
+  like(@Param('id') id: string, @Req() req: any) {
+    return this.prayersService.like(id, req.user.userId);
+  }
+
+  @Delete(':id/like')
+  unlike(@Param('id') id: string, @Req() req: any) {
+    return this.prayersService.unlike(id, req.user.userId);
+  }
+
+  @Delete(':id/comments/:commentId')
+  removeComment(@Param('id') id: string, @Param('commentId') commentId: string, @Req() req: any) {
+    return this.prayersService.removeComment(id, commentId, req.user.userId);
+  }
+
   @Get(':id/comments')
   listComments(@Param('id') id: string, @Req() req: any) {
     return this.prayersService.listComments(id, req.user.userId);

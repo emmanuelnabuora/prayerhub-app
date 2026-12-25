@@ -60,3 +60,11 @@ describe('usernames', () => {
     await expect(service.updateProfile('u', { username: 'Taken' })).rejects.toBeInstanceOf(ConflictException);
   });
 });
+
+describe('joining groups', () => {
+  it('needs an invite link for an invite-only group', async () => {
+    const db = { query: jest.fn(async (sql: string) => (sql.includes('select name, visibility') ? { rows: [{ name: 'g', visibility: 'invite_only' }], rowCount: 1 } : { rows: [], rowCount: 0 })) };
+    const service = new GroupsService(db as any, { create: jest.fn() } as any);
+    await expect(service.join('g', 'u')).rejects.toBeInstanceOf(ForbiddenException);
+  });
+});

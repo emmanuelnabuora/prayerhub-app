@@ -1,22 +1,24 @@
 import React, { useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, TextInput, Modal, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
-import { useDiscoverGroups, useMyGroups, useCreateGroup, useJoinGroup } from '../api/groups';
+import { useDiscoverGroups, useMyGroups, useCreateGroup } from '../api/groups';
 import { colors, type, space, radius, shadow } from '../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FadeInView from '../components/FadeInView';
 import FlameMark from '../components/FlameMark';
+import JoinGroupButton from '../components/JoinGroupButton';
 import VisibilityPicker from '../components/VisibilityPicker';
 import { GroupVisibility, groupTypeLabel, memberCountLabel, visibilityLabel } from '../config/groups';
 import { errorText } from '../api/errors';
 
 export default function CommunityScreen({ navigation }: any) {
-  const [tab, setTab] = useState<'mine' | 'discover'>('mine');
+  const [chosenTab, setTab] = useState<'mine' | 'discover' | null>(null);
   const myGroups = useMyGroups();
+  // Someone with no groups yet starts on the ones they could join.
+  const tab = chosenTab ?? (myGroups.data?.length === 0 ? 'discover' : 'mine');
   const discover = useDiscoverGroups();
-  const joinGroup = useJoinGroup();
   const [modalVisible, setModalVisible] = useState(false);
 
-  const data = tab === 'mine' ? myGroups.data : discover.data;
+  const data = tab === 'mine' ? myGroups.data : discover.data?.filter((g: any) => !g.isMember);
   const isLoading = tab === 'mine' ? myGroups.isLoading : discover.isLoading;
 
   return (
@@ -90,18 +92,8 @@ export default function CommunityScreen({ navigation }: any) {
                 <Text style={styles.cardType}>{groupTypeLabel(item.groupType)}</Text>
                 <Text style={styles.cardTitle} maxFontSizeMultiplier={1.3}>{item.name}</Text>
                 <Text style={styles.cardMeta}>{memberCountLabel(item.memberCount)} · {visibilityLabel(item.visibility)}</Text>
-                {!item.isMember && (
-                  <TouchableOpacity
-                    style={styles.joinButton}
-                    onPress={() => joinGroup.mutate(item.id)}
-                    accessibilityRole="button"
-                    accessibilityLabel={item.visibility === 'public' ? `Join ${item.name}` : `Request to join ${item.name}`}
-                  >
-                    <Text style={styles.joinButtonText}>
-                      {item.visibility === 'public' ? 'Join' : 'Request to Join'}
-                    </Text>
-                  </TouchableOpacity>
-                )}
+                {!!item.description && <Text style={styles.cardDescription} numberOfLines={2}>{item.description}</Text>}
+                {!item.isMember && <JoinGroupButton group={item} />}
               </TouchableOpacity>
             </FadeInView>
           )}
@@ -109,7 +101,7 @@ export default function CommunityScreen({ navigation }: any) {
             <View style={styles.emptyState}>
               <FlameMark size={32} />
               <Text style={styles.emptyText}>
-                {tab === 'mine' ? "You haven't joined any groups yet. Look in Discover, or start your own." : 'No groups to discover yet.'}
+                {tab === 'mine' ? "You haven't joined any groups yet. Look in Discover, or start your own." : 'No new groups to join right now. You could start one.'}
               </Text>
             </View>
           }
@@ -175,6 +167,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontFamily: type.fontFamily.display, fontSize: type.size.xl, color: colors.indigo },
   newButton: { backgroundColor: colors.flame, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.pill },
   newButtonText: { color: '#fff', fontWeight: '700', fontSize: type.size.sm },
+  cardDescription: { color: colors.text, fontSize: type.size.sm, lineHeight: 19, marginTop: 6 },
   orgLinkCard: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     backgroundColor: colors.card, borderRadius: radius.md, padding: space.md,
@@ -192,8 +185,6 @@ const styles = StyleSheet.create({
   cardType: { color: colors.mutedText, fontSize: type.size.xs, textTransform: 'uppercase' },
   cardTitle: { fontFamily: type.fontFamily.display, fontSize: type.size.md, color: colors.text, marginVertical: 4 },
   cardMeta: { color: colors.mutedText, fontSize: type.size.sm, marginBottom: space.sm },
-  joinButton: { alignSelf: 'flex-start', backgroundColor: colors.parchment, borderRadius: radius.lg, paddingHorizontal: space.md, paddingVertical: 6 },
-  joinButtonText: { color: colors.indigo, fontWeight: '700', fontSize: type.size.xs },
   emptyState: { alignItems: 'center', marginTop: 60, paddingHorizontal: space.xl },
   emptyText: { textAlign: 'center', color: colors.mutedText, marginTop: space.md, fontSize: type.size.base },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(31,30,51,0.45)', justifyContent: 'center', alignItems: 'center', padding: space.lg },

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from './client';
 import { usePagedList } from './paged';
+import { patchPrayers } from './prayers';
 
 export function useFeed() {
   return usePagedList(['feed'], '/feed');
@@ -71,10 +72,17 @@ export function useSearchUsers(query: string) {
   });
 }
 
-export function useFollowUser() {
+// Follows someone, or stops following them.
+export function useSetFollowing() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (userId: string) => (await api.post(`/users/${userId}/follow`)).data,
-    onSuccess: (_d, userId) => queryClient.invalidateQueries({ queryKey: ['user', userId] }),
+    mutationFn: async ({ userId, follow }: { userId: string; follow: boolean }) =>
+      (follow ? await api.post(`/users/${userId}/follow`) : await api.delete(`/users/${userId}/follow`)).data,
+    onSuccess: (_result, { userId, follow }) => {
+      patchPrayers(queryClient, (p) => p.author.id === userId, (p) => ({ ...p, author: { ...p.author, viewerFollows: follow } }));
+      queryClient.setQueryData(['user', userId], (user: any) => user && { ...user, viewerFollows: follow });
+      queryClient.invalidateQueries({ queryKey: ['users', 'me'] });
+      queryClient.invalidateQueries({ queryKey: ['live', 'invitable'] });
+    },
   });
 }

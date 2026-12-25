@@ -4,7 +4,7 @@ import { PG_POOL } from '../database/database.module';
 import { notBlocked } from '../common/block-filter';
 import { SfuProvider, isNotFound } from './sfu.provider';
 import { HOST_GRACE, LONGEST_ROOM, ROOM_IS_CURRENT } from './room-rules';
-import { CreateRoomDto, RoomRoleChangeDto } from './dto';
+import { CreateRoomDto, InviteToRoomDto, RoomRoleChangeDto } from './dto';
 import { randomUUID } from 'crypto';
 import { NotificationsService } from '../notifications/notifications.service';
 
@@ -14,6 +14,16 @@ import { NotificationsService } from '../notifications/notifications.service';
 // reads; that mirror is a caching concern layered on top of this service, not a
 // replacement for it, so it's omitted here to keep this sprint's code testable
 // without a Redis dependency.
+// SQL condition: $1 already has a connection with this person. Room invitations
+// only reach people who follow you, who you follow, or who share a group with you,
+// so nobody can use them to contact strangers.
+const CONNECTED = `(
+  exists (select 1 from follows f where (f.follower_id = $1 and f.followee_id = u.id)
+                                     or (f.follower_id = u.id and f.followee_id = $1))
+  or exists (select 1 from group_members mine join group_members theirs on theirs.group_id = mine.group_id
+             where mine.user_id = $1 and theirs.user_id = u.id))`;
+const CAN_BE_INVITED = `u.id <> $1 and u.deleted_at is null and ${notBlocked('$1', 'u.id')} and ${CONNECTED}`;
+
 @Injectable()
 export class LiveRoomsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(LiveRoomsService.name);
@@ -84,13 +94,72 @@ export class LiveRoomsService implements OnModuleInit, OnModuleDestroy {
       await this.sfu.createRoom(sfuRoomName);
       await this.upsertParticipant(room.id, hostId, 'host', false);
       await this.logEvent(room.id, hostId, undefined, 'joined', { role: 'host' });
+      const invited = new Set(await this.sendInvitations(room.id, hostId, dto));
       const followers = await this.db.query('select follower_id from follows where followee_id = $1', [hostId]);
       for (const f of followers.rows) {
+        if (invited.has(f.follower_id)) continue; // One notice about a room is enough.
         await this.notifications.create(f.follower_id, 'room_live', { roomId: room.id, hostId, title: dto.title });
       }
     }
 
     return this.serializeRoom({ ...room, host_username: null, host_display_name: null, listener_count: isImmediate ? 1 : 0 });
+  }
+
+  // The people and groups this person can invite into a room.
+  async invitable(userId: string) {
+    const [groups, people] = await Promise.all([
+      this.db.query(
+        `select g.id, g.name, (select count(*)::int from group_members gm where gm.group_id = g.id) as "memberCount"
+         from groups g join group_members mine on mine.group_id = g.id and mine.user_id = $1
+         where g.deleted_at is null
+           and exists (select 1 from group_members other where other.group_id = g.id and other.user_id <> $1)
+         order by lower(g.name)`,
+        [userId],
+      ),
+      this.db.query(
+        `select u.id, u.username, u.display_name as "displayName", u.avatar_url as "avatarUrl"
+         from users u where ${CAN_BE_INVITED}
+         order by lower(u.display_name) limit 500`,
+        [userId],
+      ),
+    ]);
+    return { groups: groups.rows, people: people.rows };
+  }
+
+  async invite(roomId: string, actorId: string, dto: InviteToRoomDto) {
+    await this.assertModerator(roomId, actorId);
+    const room = await this.db.query('select status from live_rooms where id = $1', [roomId]);
+    if (room.rows[0]?.status !== 'live') throw new ForbiddenException('This room has ended');
+    // Choosing someone by name also lets them back in if they were removed earlier.
+    if (dto.userIds?.length) {
+      await this.db.query(
+        'update room_participants set removed_by = null where room_id = $1 and user_id = any($2::uuid[]) and removed_by is not null',
+        [roomId, dto.userIds],
+      );
+    }
+    return { invited: (await this.sendInvitations(roomId, actorId, dto)).length };
+  }
+
+  // Notifies each person once per room, and returns who was notified.
+  private async sendInvitations(roomId: string, actorId: string, dto: InviteToRoomDto): Promise<string[]> {
+    if (!dto.userIds?.length && !dto.groupIds?.length) return [];
+    const sent = await this.db.query(
+      `insert into notifications (user_id, type, payload)
+       select u.id, 'room_invited', jsonb_build_object(
+                'roomId', lr.id, 'title', lr.title, 'invitedBy', $1::uuid,
+                'invitedByName', (select display_name from users where id = $1))
+       from users u join live_rooms lr on lr.id = $2
+       where ${CAN_BE_INVITED}
+         and (u.id = any($3::uuid[]) or exists (
+               select 1 from group_members gm
+               join group_members mine on mine.group_id = gm.group_id and mine.user_id = $1
+               where gm.group_id = any($4::uuid[]) and gm.user_id = u.id))
+         and not exists (select 1 from notifications n
+               where n.user_id = u.id and n.type = 'room_invited' and n.payload->>'roomId' = lr.id::text)
+       returning user_id`,
+      [actorId, roomId, dto.userIds ?? [], dto.groupIds ?? []],
+    );
+    return sent.rows.map((row) => row.user_id);
   }
 
   async startScheduled(roomId: string, hostId: string) {

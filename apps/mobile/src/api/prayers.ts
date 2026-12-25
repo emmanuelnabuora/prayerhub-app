@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './client';
 import { usePagedList } from './paged';
 
@@ -15,10 +15,74 @@ export function useCreatePrayerRequest() {
   });
 }
 
+// Changes every loaded copy of matching prayer requests: in the feed's pages and
+// on the request's own screen.
+export function patchPrayers(queryClient: QueryClient, matches: (prayer: any) => boolean, change: (prayer: any) => any) {
+  const patch = (prayer: any) => (matches(prayer) ? change(prayer) : prayer);
+  queryClient.setQueriesData({ queryKey: ['prayers', 'feed'] }, (data: any) =>
+    data && { ...data, pages: data.pages.map((page: any[]) => page.map(patch)) });
+  queryClient.setQueriesData({ queryKey: ['prayers', 'one'] }, (data: any) => data && patch(data));
+}
+
+// Shows the change straight away, then settles on what the server says.
+function usePrayerAction(send: (prayer: any) => Promise<any>, change: (prayer: any) => any) {
+  const queryClient = useQueryClient();
+  const put = (id: string, next: (prayer: any) => any) => patchPrayers(queryClient, (p) => p.id === id, next);
+  return useMutation({
+    mutationFn: send,
+    onMutate: async (prayer: any) => {
+      await queryClient.cancelQueries({ queryKey: ['prayers'] });
+      put(prayer.id, change);
+    },
+    onSuccess: (saved, prayer) => put(prayer.id, () => saved),
+    onError: (_error, prayer) => put(prayer.id, () => prayer),
+  });
+}
+
 export function useMarkPrayed() {
+  return usePrayerAction(
+    async (prayer) => (await api.post(`/prayers/${prayer.id}/pray`)).data,
+    (p) => ({ ...p, viewerHasPrayed: true, prayedCount: p.prayedCount + 1 }),
+  );
+}
+
+export function useToggleLike() {
+  return usePrayerAction(
+    async (prayer) => (prayer.viewerHasLiked ? await api.delete(`/prayers/${prayer.id}/like`) : await api.post(`/prayers/${prayer.id}/like`)).data,
+    (p) => ({ ...p, viewerHasLiked: !p.viewerHasLiked, likeCount: p.likeCount + (p.viewerHasLiked ? -1 : 1) }),
+  );
+}
+
+export function usePrayer(prayerId: string) {
+  return useQuery({
+    queryKey: ['prayers', 'one', prayerId],
+    queryFn: async () => (await api.get(`/prayers/${prayerId}`)).data,
+  });
+}
+
+export function usePrayerComments(prayerId: string) {
+  return useQuery({
+    queryKey: ['prayers', 'comments', prayerId],
+    queryFn: async () => (await api.get(`/prayers/${prayerId}/comments`)).data,
+    refetchInterval: 20000, // Replies appear while someone is reading.
+  });
+}
+
+function useCommentAction<T>(prayerId: string, send: (vars: T) => Promise<any>, countChange: number) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (prayerId: string) => (await api.post(`/prayers/${prayerId}/pray`)).data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['prayers', 'feed'] }),
+    mutationFn: send,
+    onSuccess: async () => {
+      patchPrayers(queryClient, (p) => p.id === prayerId, (p) => ({ ...p, commentCount: Math.max(0, p.commentCount + countChange) }));
+      await queryClient.invalidateQueries({ queryKey: ['prayers', 'comments', prayerId] });
+    },
   });
+}
+
+export function useAddComment(prayerId: string) {
+  return useCommentAction(prayerId, async (body: string) => (await api.post(`/prayers/${prayerId}/comments`, { body })).data, 1);
+}
+
+export function useDeleteComment(prayerId: string) {
+  return useCommentAction(prayerId, async (commentId: string) => (await api.delete(`/prayers/${prayerId}/comments/${commentId}`)).data, -1);
 }

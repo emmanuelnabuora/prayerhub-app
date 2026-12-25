@@ -23,9 +23,10 @@ export class UsersService {
               (select count(*) from group_members gm where gm.user_id = u.id) as "groupCount",
               (select count(*) from group_members gm join groups g on g.id = gm.group_id
                  where gm.user_id = u.id and g.group_type = 'bible_study') as "studyCount",
-              (select count(*) from follows f where f.follower_id = u.id) as "followingCount"
+              (select count(*) from follows f where f.follower_id = u.id) as "followingCount",
+              exists(select 1 from follows f where f.follower_id = $2 and f.followee_id = u.id) as "viewerFollows"
        from users u where u.id = $1 and u.deleted_at is null and u.suspended_at is null`,
-      [id],
+      [id, requestingUserId ?? null],
     );
     if (!result.rowCount) throw new NotFoundException('User not found');
     const row = result.rows[0];
@@ -95,11 +96,21 @@ export class UsersService {
     );
     if (blocked.rowCount) throw new ForbiddenException('Cannot follow a blocked user');
 
-    await this.db.query(
+    const added = await this.db.query(
       `insert into follows (follower_id, followee_id) values ($1, $2) on conflict do nothing`,
       [followerId, followeeId],
     );
-    await this.notifications.create(followeeId, 'new_follower', { followerId });
+    // Following again, or on and off, only tells them once.
+    if (added.rowCount) {
+      await this.db.query(
+        `insert into notifications (user_id, type, payload)
+         select $2, 'new_follower', jsonb_build_object('followerId', u.id, 'followerName', u.display_name)
+         from users u where u.id = $1 and not exists (
+           select 1 from notifications n
+           where n.user_id = $2 and n.type = 'new_follower' and n.payload->>'followerId' = u.id::text)`,
+        [followerId, followeeId],
+      );
+    }
     return { success: true };
   }
 

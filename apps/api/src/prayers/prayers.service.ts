@@ -21,6 +21,20 @@ const VISIBILITY_CLAUSE = `
   and ${notBlocked('$1', 'pr.user_id')}
 `;
 
+// What each card shows: totals, and what this viewer ($1) has already done.
+// Likes are stored as the 'encourage' interaction.
+const COUNTS_AND_VIEWER = `
+  (select count(*) from prayer_interactions pi where pi.prayer_request_id = pr.id and pi.type = 'prayed') as prayed_count,
+  (select count(*) from prayer_interactions pi where pi.prayer_request_id = pr.id and pi.type = 'encourage') as like_count,
+  (select count(*) from prayer_comments c where c.prayer_request_id = pr.id and c.deleted_at is null
+     and ${notBlocked('$1', 'c.user_id')}) as comment_count,
+  exists(select 1 from prayer_interactions pi
+     where pi.prayer_request_id = pr.id and pi.type = 'prayed' and pi.user_id = $1) as viewer_has_prayed,
+  exists(select 1 from prayer_interactions pi
+     where pi.prayer_request_id = pr.id and pi.type = 'encourage' and pi.user_id = $1) as viewer_has_liked,
+  exists(select 1 from follows f where f.follower_id = $1 and f.followee_id = pr.user_id) as viewer_follows
+`;
+
 @Injectable()
 export class PrayersService {
   constructor(
@@ -58,11 +72,7 @@ export class PrayersService {
     const offset = (page - 1) * limit;
     const result = await this.db.query(
       `select pr.*, u.username, u.display_name, u.avatar_url,
-              (select count(*) from prayer_interactions pi
-                 where pi.prayer_request_id = pr.id and pi.type = 'prayed') as prayed_count,
-              exists(select 1 from prayer_interactions pi
-                 where pi.prayer_request_id = pr.id and pi.type = 'prayed'
-                   and pi.user_id = $1) as viewer_has_prayed
+              ${COUNTS_AND_VIEWER}
        from prayer_requests pr
        join users u on u.id = pr.user_id
        where pr.deleted_at is null and ${VISIBILITY_CLAUSE}
@@ -76,11 +86,7 @@ export class PrayersService {
   async findOne(id: string, userId: string) {
     const result = await this.db.query(
       `select pr.*, u.username, u.display_name, u.avatar_url,
-              (select count(*) from prayer_interactions pi
-                 where pi.prayer_request_id = pr.id and pi.type = 'prayed') as prayed_count,
-              exists(select 1 from prayer_interactions pi
-                 where pi.prayer_request_id = pr.id and pi.type = 'prayed'
-                   and pi.user_id = $1) as viewer_has_prayed
+              ${COUNTS_AND_VIEWER}
        from prayer_requests pr
        join users u on u.id = pr.user_id
        where pr.id = $2 and pr.deleted_at is null and ${VISIBILITY_CLAUSE}`,
@@ -124,46 +130,105 @@ export class PrayersService {
   // unique(prayer_request_id, user_id, type) constraint in the schema.
   async markPrayed(id: string, userId: string) {
     await this.findOne(id, userId); // ensures visibility before allowing the interaction
+    if (await this.interact(id, userId, 'prayed')) await this.notifyOwner(id, userId, 'prayer_received');
+    return this.findOne(id, userId);
+  }
+
+  async like(id: string, userId: string) {
+    await this.findOne(id, userId);
+    if (await this.interact(id, userId, 'encourage')) await this.notifyOwner(id, userId, 'prayer_liked');
+    return this.findOne(id, userId);
+  }
+
+  async unlike(id: string, userId: string) {
     await this.db.query(
-      `insert into prayer_interactions (prayer_request_id, user_id, type)
-       values ($1, $2, 'prayed')
-       on conflict (prayer_request_id, user_id, type) do nothing`,
+      `delete from prayer_interactions where prayer_request_id = $1 and user_id = $2 and type = 'encourage'`,
       [id, userId],
     );
-
-    const owner = await this.db.query('select user_id from prayer_requests where id = $1', [id]);
-    if (owner.rows[0]?.user_id && owner.rows[0].user_id !== userId) {
-      await this.db.query(
-        `insert into notifications (user_id, type, payload)
-         values ($1, 'prayer_received', $2)`,
-        [owner.rows[0].user_id, JSON.stringify({ prayerRequestId: id, prayedBy: userId })],
-      );
-    }
-
     return this.findOne(id, userId);
+  }
+
+  // Returns false if this person had already done it.
+  private async interact(id: string, userId: string, type: 'prayed' | 'encourage'): Promise<boolean> {
+    const result = await this.db.query(
+      `insert into prayer_interactions (prayer_request_id, user_id, type) values ($1, $2, $3)
+       on conflict (prayer_request_id, user_id, type) do nothing`,
+      [id, userId, type],
+    );
+    return !!result.rowCount;
+  }
+
+  // Tells the author, unless they did it themselves. Unliking and liking again
+  // stays quiet; every new comment counts.
+  private async notifyOwner(id: string, fromUserId: string, type: 'prayer_received' | 'prayer_liked' | 'prayer_comment') {
+    await this.db.query(
+      `insert into notifications (user_id, type, payload)
+       select pr.user_id, $3::text, jsonb_build_object('prayerRequestId', pr.id, 'prayedBy', u.id, 'fromName', u.display_name)
+       from prayer_requests pr join users u on u.id = $2
+       where pr.id = $1 and pr.user_id <> $2
+         and ($3::text = 'prayer_comment' or not exists (
+           select 1 from notifications n where n.user_id = pr.user_id and n.type = $3::text
+             and n.payload->>'prayerRequestId' = pr.id::text and n.payload->>'prayedBy' = u.id::text))`,
+      [id, fromUserId, type],
+    );
   }
 
   async listComments(id: string, userId: string) {
     await this.findOne(id, userId);
     const result = await this.db.query(
-      `select c.*, u.username, u.display_name, u.avatar_url
+      `select c.*, u.username, u.display_name, u.avatar_url,
+              pr.user_id as owner_id, (pr.is_anonymous and c.user_id = pr.user_id) as by_anonymous_owner
        from prayer_comments c
        join users u on u.id = c.user_id
+       join prayer_requests pr on pr.id = c.prayer_request_id
        where c.prayer_request_id = $1 and c.deleted_at is null and ${notBlocked('$2', 'c.user_id')}
-       order by c.created_at asc`,
+       order by c.created_at asc
+       limit 500`,
       [id, userId],
     );
-    return result.rows;
+    return result.rows.map((row) => this.serializeComment(row, userId));
   }
 
   async addComment(id: string, userId: string, dto: CreateCommentDto) {
     await this.findOne(id, userId);
     const result = await this.db.query(
-      `insert into prayer_comments (prayer_request_id, user_id, body)
-       values ($1, $2, $3) returning *`,
-      [id, userId, dto.body],
+      `with added as (
+         insert into prayer_comments (prayer_request_id, user_id, body) values ($1, $2, $3) returning *
+       )
+       select c.*, u.username, u.display_name, u.avatar_url, pr.user_id as owner_id, false as by_anonymous_owner
+       from added c join users u on u.id = c.user_id join prayer_requests pr on pr.id = c.prayer_request_id`,
+      [id, userId, dto.body.trim()],
     );
-    return result.rows[0];
+    await this.notifyOwner(id, userId, 'prayer_comment');
+    return this.serializeComment(result.rows[0], userId);
+  }
+
+  // Your own comment, or any comment on your own request.
+  async removeComment(id: string, commentId: string, userId: string) {
+    const result = await this.db.query(
+      `update prayer_comments c set deleted_at = now()
+       from prayer_requests pr
+       where c.id = $2 and c.prayer_request_id = $1 and pr.id = $1 and c.deleted_at is null
+         and (c.user_id = $3 or pr.user_id = $3)`,
+      [id, commentId, userId],
+    );
+    if (!result.rowCount) throw new NotFoundException('That comment was already removed, or is not yours to remove');
+    return { success: true };
+  }
+
+  private serializeComment(row: any, viewerId: string) {
+    // Someone who asked for prayer anonymously must stay anonymous when they reply.
+    const hidden = row.by_anonymous_owner && row.user_id !== viewerId;
+    return {
+      id: row.id,
+      body: row.body,
+      createdAt: row.created_at,
+      byAuthor: row.user_id === row.owner_id,
+      canDelete: viewerId === row.user_id || viewerId === row.owner_id,
+      author: hidden
+        ? { anonymous: true }
+        : { id: row.user_id, username: row.username, displayName: row.display_name, avatarUrl: row.avatar_url },
+    };
   }
 
   private serialize(row: any, viewerId: string) {
@@ -178,10 +243,13 @@ export class PrayersService {
       // their own request.
       author: row.is_anonymous && row.user_id !== viewerId
         ? { anonymous: true }
-        : { id: row.user_id, username: row.username, displayName: row.display_name, avatarUrl: row.avatar_url },
+        : { id: row.user_id, username: row.username, displayName: row.display_name, avatarUrl: row.avatar_url, viewerFollows: Boolean(row.viewer_follows) },
       imageUrl: row.image_url,
       prayedCount: Number(row.prayed_count ?? 0),
       viewerHasPrayed: Boolean(row.viewer_has_prayed),
+      likeCount: Number(row.like_count ?? 0),
+      viewerHasLiked: Boolean(row.viewer_has_liked),
+      commentCount: Number(row.comment_count ?? 0),
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     };

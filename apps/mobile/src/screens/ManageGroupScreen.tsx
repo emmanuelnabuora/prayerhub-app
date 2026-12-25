@@ -95,11 +95,11 @@ function Invites({ group }: { group: any }) {
       <Text style={styles.cardTitle}>Invite people</Text>
       <Text style={styles.cardText}>
         {group.visibility === 'private'
-          ? 'Share your link. You approve each person who asks to join.'
-          : 'Share your link. Anyone who opens it can join.'}
+          ? 'Send your invite link. You approve each person who asks to join.'
+          : 'Send your invite link. Anyone who opens it can join.'}
       </Text>
-      <TouchableOpacity style={styles.primary} onPress={() => shareInvite(group)} accessibilityRole="button" accessibilityLabel="Share invite link">
-        <Text style={styles.primaryText}>Share Invite Link</Text>
+      <TouchableOpacity style={styles.primary} onPress={() => shareInvite(group)} accessibilityRole="button" accessibilityLabel="Invite from your contacts">
+        <Text style={styles.primaryText}>Invite from Your Contacts</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.link} onPress={confirmReset} disabled={reset.isPending} accessibilityRole="button">
         <Text style={styles.linkText}>Replace the link</Text>

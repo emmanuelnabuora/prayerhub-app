@@ -33,7 +33,7 @@ export class SearchService {
       ),
       this.db.query(
         `select id, name, description, group_type as "groupType"
-         from groups where deleted_at is null and visibility = 'public'
+         from groups where deleted_at is null and visibility in ('public', 'private')
            and (name ilike $1 or description ilike $1)
            and ${notBlocked('$2', 'groups.owner_id')}
          limit 8`,

@@ -9,7 +9,7 @@ import * as Google from 'expo-auth-session/providers/google';
 import { useLogin, useRegister, useGoogleSignIn } from '../api/auth';
 import { features } from '../config/features';
 import { errorText } from '../api/errors';
-import { useHasPendingInvite } from '../invites/inviteLinks';
+import { usePendingInviteKind } from '../invites/inviteLinks';
 import { colors, type, space, radius, shadow } from '../theme';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -61,7 +61,7 @@ export default function LoginScreen() {
   };
 
   const errorMessage = error ? errorText(error) : null;
-  const invited = useHasPendingInvite();
+  const invited = usePendingInviteKind();
 
   return (
     <KeyboardAvoidingView
@@ -74,7 +74,7 @@ export default function LoginScreen() {
       </LinearGradient>
 
       <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {invited && <Text style={styles.invited}>You've been invited to a group. Log in or sign up to open the invitation.</Text>}
+        {invited && <Text style={styles.invited}>You've been invited to a {invited === 'room' ? 'live prayer room' : 'group'}. Log in or sign up to open the invitation.</Text>}
         <View style={styles.modeRow}>
           <TouchableOpacity
             style={[styles.modeTab, mode === 'login' && styles.modeTabActive]}

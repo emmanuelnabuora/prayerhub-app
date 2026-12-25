@@ -9,6 +9,8 @@ import ContentMenu from '../components/ContentMenu';
 import { useCurrentUser } from '../api/users';
 import { errorText } from '../api/errors';
 import FlameMark from '../components/FlameMark';
+import { Ionicons } from '@expo/vector-icons';
+import { shareRoom } from '../invites/shareInvite';
 import { colors, type, space, radius } from '../theme';
 
 // Full in-room experience: server-authoritative roles (host/co-host/speaker/
@@ -122,6 +124,15 @@ export default function RoomScreen({ route, navigation }: any) {
           <View style={[styles.connectionDot, { backgroundColor: connected ? colors.success : colors.flame }]} />
           <Text style={styles.connectionState}>{connected ? 'Connected' : 'Connecting…'}</Text>
         </View>
+        <TouchableOpacity
+          style={styles.inviteButton}
+          onPress={() => (isModerator ? navigation.navigate('InviteToRoom', { roomId }) : shareRoom(room))}
+          accessibilityRole="button"
+          accessibilityLabel="Invite people to this room"
+        >
+          <Ionicons name="person-add-outline" size={16} color={colors.textOnDark} />
+          <Text style={styles.inviteText}>Invite people</Text>
+        </TouchableOpacity>
         {room.hostAway && role !== 'host' && (
           <Text style={styles.hostAway}>The host has stepped away. The room will close in a few minutes if they don't come back.</Text>
         )}
@@ -198,6 +209,8 @@ const styles = StyleSheet.create({
   endedText: { color: colors.textOnDark, fontSize: type.size.md, textAlign: 'center', paddingHorizontal: space.xl },
   backButton: { backgroundColor: colors.flame, borderRadius: radius.pill, paddingHorizontal: space.xl, paddingVertical: space.md },
   backButtonText: { color: '#fff', fontWeight: '700' },
+  inviteButton: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, borderWidth: 1, borderColor: colors.flame, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 40, marginTop: space.md },
+  inviteText: { color: colors.textOnDark, fontWeight: '700', fontSize: type.size.sm },
   hostAway: { color: colors.textOnDark, backgroundColor: 'rgba(198,146,59,0.25)', borderRadius: radius.sm, padding: space.sm, marginTop: space.sm, fontSize: type.size.sm },
   loadingText: { color: colors.textOnDark, fontSize: type.size.base },
   container: { flex: 1 },

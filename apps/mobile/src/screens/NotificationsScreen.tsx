@@ -11,11 +11,17 @@ import FlameMark from '../components/FlameMark';
 function describeNotification(n: { type: string; payload: any }): string {
   switch (n.type) {
     case 'prayer_received':
-      return 'Someone prayed for your request 🙏';
+      return `${n.payload?.fromName ?? 'Someone'} prayed for your request 🙏`;
+    case 'prayer_liked':
+      return `${n.payload?.fromName ?? 'Someone'} liked your prayer request`;
+    case 'prayer_comment':
+      return `${n.payload?.fromName ?? 'Someone'} commented on your prayer request`;
     case 'new_follower':
-      return 'You have a new follower';
+      return n.payload?.followerName ? `${n.payload.followerName} started following you` : 'You have a new follower';
     case 'room_live':
       return `${n.payload?.title ?? 'A room you follow'} just went live 🔴`;
+    case 'room_invited':
+      return `${n.payload?.invitedByName ?? 'Someone'} invited you to pray in ${n.payload?.title ?? 'a live room'} 🔴`;
     case 'group_join_requested':
       return `${n.payload?.requestedByName ?? 'Someone'} asked to join ${n.payload?.groupName ?? 'your group'}`;
     case 'group_join_approved':
@@ -29,6 +35,19 @@ function describeNotification(n: { type: string; payload: any }): string {
 
 // Where tapping a notification should take you, if anywhere.
 function openNotification(n: { type: string; payload: any }, navigation: any) {
+  const roomId = n.payload?.roomId;
+  if (roomId && (n.type === 'room_invited' || n.type === 'room_live')) {
+    navigation.getParent()?.navigate('Live', { screen: 'Room', params: { roomId }, initial: false });
+    return;
+  }
+  if (n.payload?.prayerRequestId) {
+    navigation.getParent()?.navigate('Pray', { screen: 'PrayerDetail', params: { prayerId: n.payload.prayerRequestId }, initial: false });
+    return;
+  }
+  if (n.type === 'new_follower' && n.payload?.followerId) {
+    navigation.navigate('UserProfile', { userId: n.payload.followerId });
+    return;
+  }
   const groupId = n.payload?.groupId;
   if (!groupId) return;
   const screen = { group_join_requested: 'ManageGroup', group_join_approved: 'GroupDetail' }[n.type];

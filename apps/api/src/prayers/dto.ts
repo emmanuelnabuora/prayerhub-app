@@ -1,4 +1,4 @@
-import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 
 const VISIBILITIES = ['public', 'followers', 'group', 'private'] as const;
 
@@ -19,7 +19,7 @@ export class UpdatePrayerRequestDto {
 }
 
 export class CreateCommentDto {
-  @IsString() @MaxLength(1000) body: string;
+  @Matches(/\S/, { message: 'Please write a comment first' }) @MaxLength(1000) body: string;
 }
 
 export class CreateJournalEntryDto {

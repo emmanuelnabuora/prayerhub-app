@@ -1,10 +1,12 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { Linking } from 'react-native';
 
-// Group invite links look like https://prayerhub.io/join/?code=ABCDEFGHJK. Someone
-// may tap one before they have signed in, so the code waits here until the app
-// can open it.
-let pending: string | null = null;
+// Group links look like https://prayerhub.io/join/?code=ABCDEFGHJK, and live room
+// links like https://prayerhub.io/join/?room=<room id>. Someone may tap one before
+// they have signed in, so it waits here until the app can open it.
+export type Invite = { kind: 'group'; code: string } | { kind: 'room'; roomId: string };
+
+let pending: Invite | null = null;
 const listeners = new Set<() => void>();
 
 const CODE = '[A-HJ-NP-Za-hj-np-z2-9]{10}';
@@ -16,19 +18,31 @@ export function readInviteCode(text: string | null | undefined): string | null {
   return match ? match[1].toUpperCase() : null;
 }
 
+const ROOM_LINK = /join\/?\?(?:[^#]*&)?room=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![0-9a-f-])/i;
+
+export const roomLink = (roomId: string) => `https://prayerhub.io/join/?room=${roomId}`;
+
+function readInvite(url: string | null): Invite | null {
+  if (!url || !/join/.test(url)) return null;
+  const room = url.match(ROOM_LINK);
+  if (room) return { kind: 'room', roomId: room[1].toLowerCase() };
+  const code = readInviteCode(url);
+  return code ? { kind: 'group', code } : null;
+}
+
 function receive(url: string | null) {
-  const code = url && /join/.test(url) ? readInviteCode(url) : null;
-  if (!code) return;
-  pending = code;
+  const invite = readInvite(url);
+  if (!invite) return;
+  pending = invite;
   listeners.forEach((listener) => listener());
 }
 
-export function takePendingInvite(): string | null {
-  const code = pending;
-  if (!code) return null;
+export function takePendingInvite(): Invite | null {
+  const invite = pending;
+  if (!invite) return null;
   pending = null;
   listeners.forEach((listener) => listener());
-  return code;
+  return invite;
 }
 
 export function subscribeToInvites(listener: () => void) {
@@ -36,8 +50,8 @@ export function subscribeToInvites(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 
-export function useHasPendingInvite() {
-  return useSyncExternalStore(subscribeToInvites, () => pending !== null);
+export function usePendingInviteKind() {
+  return useSyncExternalStore(subscribeToInvites, () => pending?.kind);
 }
 
 // Used once, at the top of the app.

@@ -4,8 +4,11 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from '../screens/HomeScreen';
 import PrayScreen from '../screens/PrayScreen';
+import PrayerDetailScreen from '../screens/PrayerDetailScreen';
 import LiveScreen from '../screens/LiveScreen';
 import RoomScreen from '../screens/RoomScreen';
+import StartRoomScreen from '../screens/StartRoomScreen';
+import InviteToRoomScreen from '../screens/InviteToRoomScreen';
 import CommunityScreen from '../screens/CommunityScreen';
 import GroupDetailScreen from '../screens/GroupDetailScreen';
 import ManageGroupScreen from '../screens/ManageGroupScreen';
@@ -28,6 +31,7 @@ import AssistantScreen from '../screens/AssistantScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import MiniPlayer from '../components/MiniPlayer';
+import InviteSheet from '../components/InviteSheet';
 import { theme, colors } from '../theme';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -57,7 +61,9 @@ function LiveStackNavigator() {
   return (
     <LiveStack.Navigator screenOptions={{ headerShown: false }}>
       <LiveStack.Screen name="LiveHome" component={LiveScreen} />
+      <LiveStack.Screen name="StartRoom" component={StartRoomScreen} />
       <LiveStack.Screen name="Room" component={RoomScreen} />
+      <LiveStack.Screen name="InviteToRoom" component={InviteToRoomScreen} />
     </LiveStack.Navigator>
   );
 }
@@ -84,6 +90,8 @@ function PrayStackNavigator() {
   return (
     <PrayStack.Navigator screenOptions={{ headerShown: false }}>
       <PrayStack.Screen name="PrayHome" component={PrayScreen} />
+      <PrayStack.Screen name="PrayerDetail" component={PrayerDetailScreen} />
+      <PrayStack.Screen name="UserProfile" component={UserProfileScreen} />
       <PrayStack.Screen name="BibleReader" component={BibleReaderScreen} />
     </PrayStack.Navigator>
   );
@@ -111,11 +119,12 @@ function HomeStackNavigator() {
 export default function RootNavigator() {
   const navigationRef = useNavigationContainerRef<any>();
 
-  // Opens the invitation from a tapped group link, now or as soon as the app is ready.
+  // Opens the group or live room from a tapped link, now or as soon as the app is ready.
   const openInvite = useCallback(() => {
     if (!navigationRef.isReady()) return;
-    const code = takePendingInvite();
-    if (code) navigationRef.navigate('Community', { screen: 'JoinGroup', params: { code }, initial: false });
+    const invite = takePendingInvite();
+    if (invite?.kind === 'group') navigationRef.navigate('Community', { screen: 'JoinGroup', params: { code: invite.code }, initial: false });
+    if (invite?.kind === 'room') navigationRef.navigate('Live', { screen: 'Room', params: { roomId: invite.roomId }, initial: false });
   }, [navigationRef]);
   useEffect(() => subscribeToInvites(openInvite), [openInvite]);
 
@@ -159,6 +168,7 @@ export default function RootNavigator() {
         />
       </Tab.Navigator>
       <MiniPlayer />
+      <InviteSheet />
     </NavigationContainer>
   );
 }
