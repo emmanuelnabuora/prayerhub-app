@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>You're invited to pray together on PrayerHub</title>
-<meta name="description" content="Someone invited you to their group on PrayerHub, a Christian prayer app for Android.">
+<meta name="description" content="Someone invited you to pray with them on PrayerHub, a Christian prayer app for Android.">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="You're invited to pray together on PrayerHub">
-<meta property="og:description" content="Open this link to join the group on PrayerHub.">
+<meta property="og:description" content="Open this link to join them on PrayerHub.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://prayerhub.io/assets/share.png">
 <meta name="theme-color" content="#071827">
@@ -28,7 +28,7 @@
 <body class="legal">
 <header><div class="wrap"><a class="brand" href="/"><img src="/assets/logo.png" alt="" width="40" height="40">PrayerHub</a></div></header>
 <main class="join">
-<h1>You're invited to a group on PrayerHub</h1>
+<h1 id="title">You're invited to PrayerHub</h1>
 <div id="invite" hidden>
 <p>PrayerHub is a place to share prayer requests and pray together.</p>
 <a class="btn" id="open" href="#">Open in PrayerHub</a>
@@ -37,7 +37,7 @@
 <ol id="steps">
 <li>Get PrayerHub on your Android phone.</li>
 <li>Create your account.</li>
-<li>Come back and tap this invite again. Or, in the app, open Community, tap "Have an invite link?" and enter this code:</li>
+<li id="last">Come back and tap this invite again. Or, in the app, open Community, tap "Have an invite link?" and enter this code:</li>
 </ol>
 <p class="code" id="code"></p>
 <a class="btn quiet" id="store" href="https://play.google.com/store/apps/details?id=com.prayerhubapp.mobile">Get PrayerHub on Google Play</a>
@@ -49,13 +49,22 @@
 </main>
 <script>
 (function () {
-  var match = /[?&]code=([A-HJKMNP-Z2-9]{10})(?![A-Za-z0-9])/i.exec(location.search);
-  if (!match) return;
-  var code = match[1].toUpperCase();
+  var group = /[?&]code=([A-HJKMNP-Z2-9]{10})(?![A-Za-z0-9])/i.exec(location.search);
+  var room = /[?&]room=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![0-9a-f-])/i.exec(location.search);
+  if (!group && !room) return;
   document.getElementById('missing').hidden = true;
   document.getElementById('invite').hidden = false;
-  document.getElementById('code').textContent = code;
-  document.getElementById('open').href = 'prayerhubapp://join/?code=' + code;
+  if (group) {
+    var code = group[1].toUpperCase();
+    document.getElementById('title').textContent = "You're invited to a group on PrayerHub";
+    document.getElementById('code').textContent = code;
+    document.getElementById('open').href = 'prayerhubapp://join/?code=' + code;
+  } else {
+    document.getElementById('title').textContent = "You're invited to a live prayer room";
+    document.getElementById('last').textContent = 'Come back and tap this invite again while the room is live.';
+    document.getElementById('code').hidden = true;
+    document.getElementById('open').href = 'prayerhubapp://join/?room=' + room[1].toLowerCase();
+  }
   if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
     document.getElementById('iphone').hidden = false;
     document.getElementById('steps').hidden = true;
