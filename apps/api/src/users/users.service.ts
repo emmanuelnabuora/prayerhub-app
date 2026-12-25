@@ -24,6 +24,7 @@ export class UsersService {
               (select count(*) from group_members gm join groups g on g.id = gm.group_id
                  where gm.user_id = u.id and g.group_type = 'bible_study') as "studyCount",
               (select count(*) from follows f where f.follower_id = u.id) as "followingCount",
+              (select count(*) from follows f where f.followee_id = u.id) as "followerCount",
               exists(select 1 from follows f where f.follower_id = $2 and f.followee_id = u.id) as "viewerFollows"
        from users u where u.id = $1 and u.deleted_at is null and u.suspended_at is null`,
       [id, requestingUserId ?? null],
@@ -38,6 +39,7 @@ export class UsersService {
       groupCount: Number(row.groupCount),
       studyCount: Number(row.studyCount),
       followingCount: Number(row.followingCount),
+      followerCount: Number(row.followerCount),
     };
   }
 

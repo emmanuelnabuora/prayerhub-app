@@ -80,7 +80,8 @@ export function useSetFollowing() {
       (follow ? await api.post(`/users/${userId}/follow`) : await api.delete(`/users/${userId}/follow`)).data,
     onSuccess: (_result, { userId, follow }) => {
       patchPrayers(queryClient, (p) => p.author.id === userId, (p) => ({ ...p, author: { ...p.author, viewerFollows: follow } }));
-      queryClient.setQueryData(['user', userId], (user: any) => user && { ...user, viewerFollows: follow });
+      queryClient.setQueryData(['user', userId], (user: any) => user && user.viewerFollows !== follow
+        ? { ...user, viewerFollows: follow, followerCount: (user.followerCount ?? 0) + (follow ? 1 : -1) } : user);
       queryClient.invalidateQueries({ queryKey: ['users', 'me'] });
       queryClient.invalidateQueries({ queryKey: ['live', 'invitable'] });
     },

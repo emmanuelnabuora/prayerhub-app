@@ -6,10 +6,13 @@ import InviteePicker, { describeInvitees, Invitees, NOBODY } from '../components
 import ScreenHeader from '../components/ScreenHeader';
 import { colors, type, space, radius } from '../theme';
 
-export default function StartRoomScreen({ navigation }: any) {
+export default function StartRoomScreen({ route, navigation }: any) {
   const [title, setTitle] = useState('');
   const [topic, setTopic] = useState('');
-  const [invitees, setInvitees] = useState<Invitees>(NOBODY);
+  const [invitees, setInvitees] = useState<Invitees>(
+    // Opened from a group: its members are already chosen.
+    route.params?.groupId ? { ...NOBODY, groupIds: [route.params.groupId] } : NOBODY,
+  );
   const createRoom = useCreateRoom();
   const canStart = !!title.trim() && !createRoom.isPending;
   const chosen = describeInvitees(invitees);

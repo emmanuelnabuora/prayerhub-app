@@ -12,6 +12,13 @@ export class CreatePrayerRequestDto {
   @IsOptional() @IsString() imageUrl?: string;
 }
 
+export class PrayerFeedQueryDto {
+  @IsOptional() @IsString() page?: string;
+  @IsOptional() @IsString() limit?: string;
+  @IsOptional() @IsUUID() groupId?: string;
+  @IsOptional() @IsUUID() authorId?: string;
+}
+
 export class UpdatePrayerRequestDto {
   @IsOptional() @IsString() @MaxLength(120) title?: string;
   @IsOptional() @IsString() @MaxLength(2000) description?: string;

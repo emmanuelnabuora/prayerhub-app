@@ -3,7 +3,7 @@ import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { limitOf, pageOf } from '../common/paging';
 import { PrayersService } from './prayers.service';
-import { CreatePrayerRequestDto, UpdatePrayerRequestDto, CreateCommentDto } from './dto';
+import { CreatePrayerRequestDto, UpdatePrayerRequestDto, CreateCommentDto, PrayerFeedQueryDto } from './dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('prayers')
@@ -11,8 +11,8 @@ export class PrayersController {
   constructor(private readonly prayersService: PrayersService) {}
 
   @Get()
-  feed(@Req() req: any, @Query('page') page?: string, @Query('limit') limit?: string) {
-    return this.prayersService.feed(req.user.userId, pageOf(page), limitOf(limit));
+  feed(@Req() req: any, @Query() query: PrayerFeedQueryDto) {
+    return this.prayersService.feed(req.user.userId, pageOf(query.page), limitOf(query.limit), query);
   }
 
   @Post()

@@ -3,13 +3,14 @@ import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { useChangeMemberRole, useRemoveMember } from '../api/groups';
 import { useCurrentUser } from '../api/users';
 import { errorText } from '../api/errors';
-import Avatar from './Avatar';
+import AuthorLink from './AuthorLink';
 import { colors, type, space, radius } from '../theme';
 
 type Role = 'member' | 'moderator' | 'leader';
 const ROLE_LABEL: Record<Role, string> = { member: 'Member', moderator: 'Moderator', leader: 'Leader' };
 
-// Leaders can tap someone to change what they can do; moderators can only remove members.
+// Tap the name for their profile. The dots let leaders change what someone can do;
+// moderators can only remove members.
 export default function GroupMemberRow({ member, groupId, viewerRole }: { member: any; groupId: string; viewerRole: Role | null }) {
   const [open, setOpen] = useState(false);
   const { data: me } = useCurrentUser();
@@ -31,16 +32,18 @@ export default function GroupMemberRow({ member, groupId, viewerRole }: { member
 
   return (
     <View style={styles.card}>
-      <TouchableOpacity
-        style={styles.row} onPress={() => setOpen(!open)} disabled={!canAct}
-        accessibilityRole={canAct ? 'button' : 'text'} accessibilityState={canAct ? { expanded: open } : undefined}
-        accessibilityLabel={`${member.display_name}, ${ROLE_LABEL[member.role as Role]}`}
-      >
-        <Avatar value={member.avatar_url} name={member.display_name} size={36} />
-        <Text style={styles.name} numberOfLines={1}>{member.display_name}</Text>
+      <View style={styles.row}>
+        <AuthorLink author={{ id: member.user_id, displayName: member.display_name, avatarUrl: member.avatar_url }} size={36} strong />
         <Text style={styles.role}>{ROLE_LABEL[member.role as Role]}</Text>
-        {canAct && <Text style={styles.dots}>⋯</Text>}
-      </TouchableOpacity>
+        {canAct && (
+          <TouchableOpacity
+            onPress={() => setOpen(!open)} hitSlop={12} accessibilityRole="button" accessibilityState={{ expanded: open }}
+            accessibilityLabel={`Options for ${member.display_name}`}
+          >
+            <Text style={styles.dots}>⋯</Text>
+          </TouchableOpacity>
+        )}
+      </View>
       {open && canAct && (
         <View style={styles.actions}>
           {isLeader && (Object.keys(ROLE_LABEL) as Role[]).filter((role) => role !== member.role).map((role) => (
@@ -60,7 +63,6 @@ export default function GroupMemberRow({ member, groupId, viewerRole }: { member
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.sm, marginBottom: space.sm, borderWidth: 1, borderColor: colors.cardBorder },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
-  name: { flex: 1, color: colors.text, fontSize: type.size.base },
   role: { color: colors.mutedText, fontSize: type.size.xs },
   dots: { color: colors.mutedText, fontSize: 18, fontWeight: '700' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1, borderTopColor: colors.divider, paddingHorizontal: space.sm },

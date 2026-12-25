@@ -6,6 +6,16 @@ export function usePrayerFeed() {
   return usePagedList(['prayers', 'feed'], '/prayers');
 }
 
+// Requests shared in one group (members only).
+export function useGroupPrayers(groupId: string, enabled: boolean) {
+  return usePagedList(['prayers', 'feed', 'group', groupId], '/prayers', { groupId }, enabled);
+}
+
+// What one person has posted that you are allowed to see.
+export function useUserPrayers(userId: string) {
+  return usePagedList(['prayers', 'feed', 'user', userId], '/prayers', { authorId: userId });
+}
+
 export function useCreatePrayerRequest() {
   const queryClient = useQueryClient();
   return useMutation({

@@ -75,6 +75,8 @@ function CommunityStackNavigator() {
     <CommunityStack.Navigator screenOptions={{ headerShown: false }}>
       <CommunityStack.Screen name="CommunityHome" component={CommunityScreen} />
       <CommunityStack.Screen name="GroupDetail" component={GroupDetailScreen} />
+      <CommunityStack.Screen name="UserProfile" component={UserProfileScreen} />
+      <CommunityStack.Screen name="PrayerDetail" component={PrayerDetailScreen} />
       <CommunityStack.Screen name="ManageGroup" component={ManageGroupScreen} />
       <CommunityStack.Screen name="JoinGroup" component={JoinGroupScreen} />
       <CommunityStack.Screen name="Organizations" component={OrganizationsScreen} />
@@ -108,6 +110,7 @@ function HomeStackNavigator() {
       <HomeStack.Screen name="Testimonies" component={TestimoniesScreen} />
       <HomeStack.Screen name="Search" component={SearchScreen} />
       <HomeStack.Screen name="UserProfile" component={UserProfileScreen} />
+      <HomeStack.Screen name="PrayerDetail" component={PrayerDetailScreen} />
       <HomeStack.Screen name="BibleReader" component={BibleReaderScreen} />
       <HomeStack.Screen name="Chat" component={ChatScreen} />
       {features.assistant && <HomeStack.Screen name="Assistant" component={AssistantScreen} />}

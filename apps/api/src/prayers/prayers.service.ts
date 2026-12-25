@@ -68,7 +68,10 @@ export class PrayersService {
     return this.serialize(created, userId);
   }
 
-  async feed(userId: string, page = 1, limit = 20) {
+  // Everything this person can see, or only what was shared in one group, or only
+  // what one person has posted. Anonymous requests are left out of a person's list,
+  // since appearing there would give away who wrote them.
+  async feed(userId: string, page = 1, limit = 20, only: { groupId?: string; authorId?: string } = {}) {
     const offset = (page - 1) * limit;
     const result = await this.db.query(
       `select pr.*, u.username, u.display_name, u.avatar_url,
@@ -76,9 +79,11 @@ export class PrayersService {
        from prayer_requests pr
        join users u on u.id = pr.user_id
        where pr.deleted_at is null and ${VISIBILITY_CLAUSE}
+         and ($4::uuid is null or pr.group_id = $4)
+         and ($5::uuid is null or (pr.user_id = $5 and (not pr.is_anonymous or pr.user_id = $1)))
        order by pr.created_at desc, pr.id desc
        limit $2 offset $3`,
-      [userId, limit, offset],
+      [userId, limit, offset, only.groupId ?? null, only.authorId ?? null],
     );
     return result.rows.map((row) => this.serialize(row, userId));
   }
