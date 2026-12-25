@@ -40,7 +40,7 @@ api.interceptors.response.use(
   async (error) => {
     const original = error.config;
     // A 401 from signing in means a wrong password, not an expired session.
-    if (error.response?.status === 401 && !original._retry && !original.url?.startsWith('/auth/')) {
+    if (error.response?.status === 401 && !original._retry && (!original.url?.startsWith('/auth/') || original.url === '/auth/change-password')) {
       original._retry = true;
       refreshing ??= refreshAccessToken().finally(() => { refreshing = null; });
       original.headers.Authorization = `Bearer ${await refreshing}`;

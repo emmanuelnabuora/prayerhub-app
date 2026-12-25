@@ -13,7 +13,8 @@ describe('AuthService', () => {
       }),
     };
     const jwt = { signAsync: jest.fn().mockResolvedValue('signed.jwt.token') };
-    return new AuthService(db as any, jwt as any);
+    const attempts = { check: jest.fn(), record: jest.fn(), clear: jest.fn() };
+    return new AuthService(db as any, jwt as any, attempts as any, { ready: false } as any);
   }
 
   it('rejects registration when email already exists', async () => {
@@ -26,7 +27,7 @@ describe('AuthService', () => {
   it('rejects login with unknown email', async () => {
     const service = makeService({});
     await expect(
-      service.login({ email: 'nope@b.com', password: 'password123' }),
+      service.login({ email: 'nope@b.com', password: 'password123' }, '1.2.3.4'),
     ).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });

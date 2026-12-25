@@ -1,23 +1,41 @@
 import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
-import { RegisterDto, LoginDto, RefreshDto, GoogleSignInDto } from './dto';
+import { RegisterDto, LoginDto, RefreshDto, GoogleSignInDto, ForgotPasswordDto, ResetPasswordDto, ChangePasswordDto } from './dto';
+import { clientIp } from '../common/client-ip';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  // High enough for a whole church signing up on the same wifi.
+  @Throttle({ default: { limit: 40, ttl: 60000 } })
   @Post('register')
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
   }
 
-  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Throttle({ default: { limit: 40, ttl: 60000 } })
   @Post('login')
-  login(@Body() dto: LoginDto) {
-    return this.authService.login(dto);
+  login(@Req() req: any, @Body() dto: LoginDto) {
+    return this.authService.login(dto, clientIp(req));
+  }
+
+  @Post('forgot-password')
+  forgotPassword(@Req() req: any, @Body() dto: ForgotPasswordDto) {
+    return this.authService.forgotPassword(dto.email, clientIp(req));
+  }
+
+  @Post('reset-password')
+  resetPassword(@Req() req: any, @Body() dto: ResetPasswordDto) {
+    return this.authService.resetPassword(dto, clientIp(req));
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('change-password')
+  changePassword(@Req() req: any, @Body() dto: ChangePasswordDto) {
+    return this.authService.changePassword(req.user.userId, dto);
   }
 
   @Post('refresh')

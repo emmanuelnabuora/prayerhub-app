@@ -43,6 +43,30 @@ export function useRegister() {
   });
 }
 
+// Emails a 6-digit code to choose a new password with.
+export function useForgotPassword() {
+  return useMutation({ mutationFn: async (email: string) => (await api.post('/auth/forgot-password', { email })).data });
+}
+
+// The right code also signs this phone in.
+export function useResetPassword() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (reset: { email: string; code: string; newPassword: string }) => (await api.post('/auth/reset-password', reset)).data,
+    onSuccess: async (data) => {
+      await persistTokens(data);
+      queryClient.setQueryData(AUTH_STATUS_KEY, true);
+    },
+  });
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: async (change: { currentPassword: string; newPassword: string }) => (await api.post('/auth/change-password', change)).data,
+    onSuccess: persistTokens,
+  });
+}
+
 export function useLogout() {
   return useMutation({ mutationFn: endSession });
 }

@@ -44,6 +44,17 @@ export default function SettingsScreen({ navigation }: any) {
 
       <TouchableOpacity
         style={styles.row}
+        onPress={() => navigation.navigate('ChangePassword')}
+        accessibilityRole="button"
+        accessibilityLabel="Change password"
+      >
+        <Text style={styles.rowIcon}>🔑</Text>
+        <Text style={styles.rowText}>Change Password</Text>
+        <Text style={styles.chevron}>›</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.row}
         onPress={() => setShowBlocked(!showBlocked)}
         accessibilityRole="button"
         accessibilityLabel="Blocked users"

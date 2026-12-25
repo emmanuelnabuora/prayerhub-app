@@ -9,6 +9,8 @@ import * as Google from 'expo-auth-session/providers/google';
 import { useLogin, useRegister, useGoogleSignIn } from '../api/auth';
 import { features } from '../config/features';
 import { errorText } from '../api/errors';
+import ForgotPassword from '../components/ForgotPassword';
+import PasswordInput from '../components/PasswordInput';
 import { usePendingInviteKind } from '../invites/inviteLinks';
 import { colors, type, space, radius, shadow } from '../theme';
 
@@ -32,6 +34,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [forgot, setForgot] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const needsTerms = mode === 'register' && !acceptedTerms;
 
@@ -54,14 +57,16 @@ export default function LoginScreen() {
   const submit = () => {
     if (needsTerms) return;
     if (mode === 'login') {
-      login.mutate({ email, password });
+      login.mutate({ email: email.trim(), password });
     } else {
-      register.mutate({ email, password, username, displayName });
+      register.mutate({ email: email.trim(), password, username: username.trim(), displayName: displayName.trim() });
     }
   };
 
   const errorMessage = error ? errorText(error) : null;
   const invited = usePendingInviteKind();
+
+  if (forgot) return <ForgotPassword startingEmail={email.trim()} onBack={() => setForgot(false)} />;
 
   return (
     <KeyboardAvoidingView
@@ -126,15 +131,12 @@ export default function LoginScreen() {
           keyboardType="email-address"
           accessibilityLabel="Email"
         />
-        <TextInput
-          style={styles.input}
-          placeholder="Password"
-          placeholderTextColor={colors.mutedText}
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          accessibilityLabel="Password"
-        />
+        <PasswordInput value={password} onChange={setPassword} label="Password" isNew={mode === 'register'} />
+        {mode === 'login' && (
+          <TouchableOpacity onPress={() => setForgot(true)} style={styles.forgot} accessibilityRole="button">
+            <Text style={styles.termsLink}>Forgot your password?</Text>
+          </TouchableOpacity>
+        )}
 
         {mode === 'register' && (
           <View style={styles.termsRow}>
@@ -235,6 +237,7 @@ const styles = StyleSheet.create({
   checkboxOn: { backgroundColor: colors.indigo, borderColor: colors.indigo },
   checkmark: { color: '#fff', fontWeight: '700', fontSize: 14, lineHeight: 18 },
   termsText: { flex: 1, color: colors.text, fontSize: type.size.sm, lineHeight: 21 },
+  forgot: { alignSelf: 'flex-start', minHeight: 40, justifyContent: 'center' },
   termsLink: { color: colors.indigo, fontWeight: '700', textDecorationLine: 'underline' },
   submitButtonText: { color: colors.indigoDeep, fontWeight: '700', fontSize: type.size.base },
   dividerRow: { flexDirection: 'row', alignItems: 'center', marginVertical: space.lg },

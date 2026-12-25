@@ -3,7 +3,6 @@ import { Pool } from 'pg';
 import { PG_POOL } from '../database/database.module';
 import { notBlocked } from '../common/block-filter';
 import { CreatePostDto, CreateCommentDto } from './dto';
-import { EmbeddingIndexerService } from '../embeddings/embedding-indexer.service';
 
 // Same defense-in-depth visibility pattern used for prayer requests and groups —
 // enforced in SQL, not just hidden by the client.
@@ -23,7 +22,6 @@ const VISIBILITY_CLAUSE = `
 export class PostsService {
   constructor(
     @Inject(PG_POOL) private readonly db: Pool,
-    private readonly embeddingIndexer: EmbeddingIndexerService,
   ) {}
 
   async create(userId: string, dto: CreatePostDto) {
@@ -44,9 +42,6 @@ export class PostsService {
       [userId, dto.groupId ?? null, dto.type, dto.body ?? null, dto.scriptureReference ?? null,
        dto.mediaAssetId ?? null, dto.sharedTestimonyId ?? null, dto.visibility ?? 'public'],
     );
-    if (result.rows[0].body) {
-      this.embeddingIndexer.indexPost(result.rows[0].id, result.rows[0].body).catch(() => undefined);
-    }
     return this.findOne(result.rows[0].id, userId);
   }
 

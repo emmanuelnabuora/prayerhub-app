@@ -29,6 +29,7 @@ import UserProfileScreen from '../screens/UserProfileScreen';
 import { features } from '../config/features';
 import AssistantScreen from '../screens/AssistantScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
+import ChangePasswordScreen from '../screens/ChangePasswordScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import ChallengeScreen from '../screens/ChallengeScreen';
 import StartChallengeScreen from '../screens/StartChallengeScreen';
@@ -55,6 +56,7 @@ function ProfileStackNavigator() {
       <ProfileStack.Screen name="Conversations" component={ConversationsScreen} />
       <ProfileStack.Screen name="Chat" component={ChatScreen} />
       <ProfileStack.Screen name="DailyVerse" component={DailyVerseScreen} />
+      <ProfileStack.Screen name="ChangePassword" component={ChangePasswordScreen} />
       <ProfileStack.Screen name="Settings" component={SettingsScreen} />
     </ProfileStack.Navigator>
   );

@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { RequestLimitGuard } from './common/request-limit.guard';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
@@ -11,7 +13,6 @@ import { MediaModule } from './media/media.module';
 import { SocialModule } from './social/social.module';
 import { MessagesModule } from './messages/messages.module';
 import { OrganizationsModule } from './organizations/organizations.module';
-import { EmbeddingsModule } from './embeddings/embeddings.module';
 import { AiModule } from './ai/ai.module';
 import { RecommendationsModule } from './recommendations/recommendations.module';
 import { ModerationModule } from './moderation/moderation.module';
@@ -25,7 +26,7 @@ import { LegalModule } from './legal/legal.module';
 
 @Module({
   imports: [
-    ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 300 }]),
     DatabaseModule,
     HealthModule,
     AuthModule,
@@ -38,7 +39,6 @@ import { LegalModule } from './legal/legal.module';
     SocialModule,
     MessagesModule,
     OrganizationsModule,
-    EmbeddingsModule,
     AiModule,
     RecommendationsModule,
     ModerationModule,
@@ -48,5 +48,6 @@ import { LegalModule } from './legal/legal.module';
     ChallengesModule,
     LegalModule,
   ],
+  providers: [{ provide: APP_GUARD, useClass: RequestLimitGuard }],
 })
 export class AppModule {}

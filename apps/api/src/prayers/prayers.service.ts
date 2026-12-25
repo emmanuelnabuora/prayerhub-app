@@ -3,7 +3,6 @@ import { Pool } from 'pg';
 import { PG_POOL } from '../database/database.module';
 import { notBlocked } from '../common/block-filter';
 import { CreatePrayerRequestDto, UpdatePrayerRequestDto, CreateCommentDto, AnswerPrayerDto } from './dto';
-import { EmbeddingIndexerService } from '../embeddings/embedding-indexer.service';
 
 // Visibility is enforced here, at the query layer, in addition to any controller-level
 // checks — a private request is never returned to anyone but its owner, regardless of
@@ -39,7 +38,6 @@ const COUNTS_AND_VIEWER = `
 export class PrayersService {
   constructor(
     @Inject(PG_POOL) private readonly db: Pool,
-    private readonly embeddingIndexer: EmbeddingIndexerService,
   ) {}
 
   async create(userId: string, dto: CreatePrayerRequestDto) {
@@ -59,13 +57,7 @@ export class PrayersService {
       [userId, dto.groupId ?? null, dto.title, dto.description, dto.category ?? null,
        dto.visibility, dto.isAnonymous ?? false, dto.imageUrl ?? null],
     );
-    const created = result.rows[0];
-
-    // Fire-and-forget — see embeddings/embedding-indexer.service.ts for why a
-    // slow/failed embedding call never blocks or fails prayer request creation.
-    this.embeddingIndexer.indexPrayerRequest(created.id, `${dto.title}\n${dto.description}`).catch(() => undefined);
-
-    return this.serialize(created, userId);
+    return this.serialize(result.rows[0], userId);
   }
 
   // Everything this person can see, or only what was shared in one group, or only
