@@ -33,6 +33,17 @@ export default function SettingsScreen({ navigation }: any) {
 
       <TouchableOpacity
         style={styles.row}
+        onPress={() => navigation.navigate('DailyVerse')}
+        accessibilityRole="button"
+        accessibilityLabel="Daily Bible verse"
+      >
+        <Text style={styles.rowIcon}>📖</Text>
+        <Text style={styles.rowText}>Daily Bible Verse</Text>
+        <Text style={styles.chevron}>›</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.row}
         onPress={() => setShowBlocked(!showBlocked)}
         accessibilityRole="button"
         accessibilityLabel="Blocked users"

@@ -15,6 +15,10 @@ export function useMyGroups() {
   });
 }
 
+export function useGroupActivity() {
+  return useQuery({ queryKey: ['groups', 'activity'], queryFn: async () => (await api.get('/groups/activity')).data });
+}
+
 export function useGroup(groupId: string | undefined) {
   return useQuery({
     queryKey: ['groups', groupId],
@@ -39,6 +43,7 @@ export function useCreateGroup() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['groups', 'discover'] });
       queryClient.invalidateQueries({ queryKey: ['groups', 'mine'] });
+      queryClient.invalidateQueries({ queryKey: ['users', 'me'] });
     },
   });
 }
@@ -49,7 +54,7 @@ export function useJoinGroup() {
     mutationFn: async (groupId: string) => (await api.post(`/groups/${groupId}/join`)).data,
     onSuccess: (_data, groupId) => {
       queryClient.invalidateQueries({ queryKey: ['groups'] });
-      queryClient.invalidateQueries({ queryKey: ['groups', groupId] });
+      queryClient.invalidateQueries({ queryKey: ['users', 'me'] });
     },
   });
 }
@@ -76,7 +81,10 @@ export function usePostDiscussion(groupId: string) {
   return useMutation({
     mutationFn: async (post: { body: string; scriptureReference?: string }) =>
       (await api.post(`/groups/${groupId}/discussions`, post)).data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['groups', groupId, 'discussions'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['groups', groupId, 'discussions'] });
+      queryClient.invalidateQueries({ queryKey: ['groups', 'activity'] });
+    },
   });
 }
 
@@ -86,7 +94,10 @@ function useGroupAction<T>(action: (vars: T) => Promise<any>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: action,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['groups'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['groups'] });
+      queryClient.invalidateQueries({ queryKey: ['users', 'me'] });
+    },
   });
 }
 

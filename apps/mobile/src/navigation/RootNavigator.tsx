@@ -30,6 +30,8 @@ import { features } from '../config/features';
 import AssistantScreen from '../screens/AssistantScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import DailyVerseScreen from '../screens/DailyVerseScreen';
+import { useDailyVerseReminder } from '../verse/reminder';
 import MiniPlayer from '../components/MiniPlayer';
 import InviteSheet from '../components/InviteSheet';
 import { theme, colors } from '../theme';
@@ -50,6 +52,7 @@ function ProfileStackNavigator() {
       <ProfileStack.Screen name="Journal" component={JournalScreen} />
       <ProfileStack.Screen name="Conversations" component={ConversationsScreen} />
       <ProfileStack.Screen name="Chat" component={ChatScreen} />
+      <ProfileStack.Screen name="DailyVerse" component={DailyVerseScreen} />
       <ProfileStack.Screen name="Settings" component={SettingsScreen} />
     </ProfileStack.Navigator>
   );
@@ -121,12 +124,17 @@ function HomeStackNavigator() {
 
 export default function RootNavigator() {
   const navigationRef = useNavigationContainerRef<any>();
+  useDailyVerseReminder();
 
   // Opens the group or live room from a tapped link, now or as soon as the app is ready.
   const openInvite = useCallback(() => {
     if (!navigationRef.isReady()) return;
     const invite = takePendingInvite();
     if (invite?.kind === 'group') navigationRef.navigate('Community', { screen: 'JoinGroup', params: { code: invite.code }, initial: false });
+    if (invite?.kind === 'verse') {
+      const { kind, ...verse } = invite;
+      navigationRef.navigate('Home', { screen: 'BibleReader', params: verse, initial: false });
+    }
     if (invite?.kind === 'room') navigationRef.navigate('Live', { screen: 'Room', params: { roomId: invite.roomId }, initial: false });
   }, [navigationRef]);
   useEffect(() => subscribeToInvites(openInvite), [openInvite]);

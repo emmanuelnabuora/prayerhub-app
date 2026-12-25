@@ -11,6 +11,11 @@ export function useGroupPrayers(groupId: string, enabled: boolean) {
   return usePagedList(['prayers', 'feed', 'group', groupId], '/prayers', { groupId }, enabled);
 }
 
+// A few requests for Home that you have not prayed for yet.
+export function usePrayersNeedingPrayer() {
+  return usePagedList(['prayers', 'feed', 'needing'], '/prayers/needing-prayer');
+}
+
 // What one person has posted that you are allowed to see.
 export function useUserPrayers(userId: string) {
   return usePagedList(['prayers', 'feed', 'user', userId], '/prayers', { authorId: userId });
@@ -21,7 +26,11 @@ export function useCreatePrayerRequest() {
   return useMutation({
     mutationFn: async (request: { title: string; description: string; visibility: string; groupId?: string }) =>
       (await api.post('/prayers', request)).data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['prayers', 'feed'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['prayers', 'feed'] });
+      queryClient.invalidateQueries({ queryKey: ['groups', 'activity'] });
+      queryClient.invalidateQueries({ queryKey: ['users', 'me'] });
+    },
   });
 }
 

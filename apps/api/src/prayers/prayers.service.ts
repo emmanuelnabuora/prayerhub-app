@@ -88,6 +88,25 @@ export class PrayersService {
     return result.rows.map((row) => this.serialize(row, userId));
   }
 
+  // A few recent requests for Home: ones nobody has prayed for come first.
+  async needingPrayer(userId: string, limit = 3) {
+    const result = await this.db.query(
+      `select * from (
+         select pr.*, u.username, u.display_name, u.avatar_url,
+                ${COUNTS_AND_VIEWER}
+         from prayer_requests pr
+         join users u on u.id = pr.user_id
+         where pr.deleted_at is null and pr.user_id <> $1 and pr.created_at > now() - interval '60 days'
+           and ${VISIBILITY_CLAUSE}
+       ) waiting
+       where not viewer_has_prayed
+       order by (prayed_count = 0) desc, created_at desc
+       limit $2`,
+      [userId, limit],
+    );
+    return result.rows.map((row) => this.serialize(row, userId));
+  }
+
   async findOne(id: string, userId: string) {
     const result = await this.db.query(
       `select pr.*, u.username, u.display_name, u.avatar_url,

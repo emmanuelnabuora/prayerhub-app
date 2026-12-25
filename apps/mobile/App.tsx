@@ -14,7 +14,9 @@ import { AUTH_STATUS_KEY, getStoredAccessToken } from './src/api/auth';
 import { useCurrentUser } from './src/api/users';
 import RootNavigator from './src/navigation/RootNavigator';
 import LoginScreen from './src/screens/LoginScreen';
+import OfflineScreen from './src/screens/OfflineScreen';
 import OnboardingScreen from './src/screens/OnboardingScreen';
+import { useVerseNotificationTaps } from './src/verse/reminder';
 import { useInviteLinks } from './src/invites/inviteLinks';
 import { LiveRoomProvider } from './src/live/LiveRoomContext';
 
@@ -37,9 +39,12 @@ function useIsAuthenticated() {
 // onboarding calls useUpdateProfile, which invalidates this same query,
 // so the switch to RootNavigator happens automatically with no extra state.
 function AuthenticatedContent() {
-  const { data: user, isLoading } = useCurrentUser();
+  const { data: user, isLoading, refetch, isFetching } = useCurrentUser();
   if (isLoading) return null;
-  const hasCompletedOnboarding = (user?.interests?.length ?? 0) > 0;
+  // No internet, or the server is down. Without this, people would be sent back
+  // through sign-up questions they already answered.
+  if (!user) return <OfflineScreen onRetry={refetch} retrying={isFetching} />;
+  const hasCompletedOnboarding = (user.interests?.length ?? 0) > 0;
   return hasCompletedOnboarding ? (
     <LiveRoomProvider>
       <RootNavigator />
@@ -57,6 +62,7 @@ function AppContent() {
 
 export default function App() {
   useInviteLinks();
+  useVerseNotificationTaps();
   const [fontsLoaded] = useFonts({
     Fraunces_600SemiBold,
     Fraunces_500Medium_Italic,

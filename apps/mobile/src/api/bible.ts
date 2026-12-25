@@ -13,10 +13,6 @@ export function useBibleChapter(bookId: string | undefined, chapter: number | un
   });
 }
 
-export function useDailyVerse() {
-  return useQuery({ queryKey: ['bible', 'daily-verse'], queryFn: async () => (await api.get('/bible/daily-verse')).data });
-}
-
 export function useBibleSearch(query: string) {
   return useQuery({
     queryKey: ['bible', 'search', query],

@@ -4,7 +4,9 @@ import { Linking } from 'react-native';
 // Group links look like https://prayerhub.io/join/?code=ABCDEFGHJK, and live room
 // links like https://prayerhub.io/join/?room=<room id>. Someone may tap one before
 // they have signed in, so it waits here until the app can open it.
-export type Invite = { kind: 'group'; code: string } | { kind: 'room'; roomId: string };
+// A tapped daily verse notification waits here in the same way.
+export type VerseTarget = { bookId: string; chapter: number; verseStart: number; verseEnd: number };
+export type Invite = { kind: 'group'; code: string } | { kind: 'room'; roomId: string } | ({ kind: 'verse' } & VerseTarget);
 
 let pending: Invite | null = null;
 const listeners = new Set<() => void>();
@@ -32,8 +34,11 @@ function readInvite(url: string | null): Invite | null {
 
 function receive(url: string | null) {
   const invite = readInvite(url);
-  if (!invite) return;
-  pending = invite;
+  if (invite) openWhenReady(invite);
+}
+
+export function openWhenReady(target: Invite) {
+  pending = target;
   listeners.forEach((listener) => listener());
 }
 

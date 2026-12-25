@@ -74,7 +74,7 @@ export default function LoginScreen() {
       </LinearGradient>
 
       <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {invited && <Text style={styles.invited}>You've been invited to a {invited === 'room' ? 'live prayer room' : 'group'}. Log in or sign up to open the invitation.</Text>}
+        {(invited === 'group' || invited === 'room') && <Text style={styles.invited}>You've been invited to a {invited === 'room' ? 'live prayer room' : 'group'}. Log in or sign up to open the invitation.</Text>}
         <View style={styles.modeRow}>
           <TouchableOpacity
             style={[styles.modeTab, mode === 'login' && styles.modeTabActive]}

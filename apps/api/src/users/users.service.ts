@@ -40,7 +40,16 @@ export class UsersService {
       studyCount: Number(row.studyCount),
       followingCount: Number(row.followingCount),
       followerCount: Number(row.followerCount),
+      ...(!requestingUserId || requestingUserId === id ? { requestCount: await this.countRequests(id) } : {}),
     };
+  }
+
+  // Only sent to the person themselves, because it includes anonymous requests.
+  private async countRequests(userId: string): Promise<number> {
+    const result = await this.db.query(
+      'select count(*) from prayer_requests where user_id = $1 and deleted_at is null', [userId],
+    );
+    return Number(result.rows[0].count);
   }
 
   async updateProfile(userId: string, dto: UpdateProfileDto) {

@@ -63,6 +63,36 @@ export class GroupsService {
     return result.rows.map(this.serialize);
   }
 
+  // The newest prayer or message in each of this person's groups, for Home.
+  async activity(userId: string, limit = 4) {
+    const result = await this.db.query(
+      `select g.id as "groupId", g.name as "groupName", latest.kind, latest.item_id as "itemId",
+              latest.text, latest.author_name as "authorName", latest.created_at as "createdAt"
+       from group_members me
+       join groups g on g.id = me.group_id and g.deleted_at is null
+       join lateral (
+         select * from (
+           (select 'prayer' as kind, pr.id as item_id, pr.title as text,
+                   case when pr.is_anonymous then null else u.display_name end as author_name, pr.created_at
+              from prayer_requests pr join users u on u.id = pr.user_id
+             where pr.group_id = g.id and pr.visibility in ('group', 'public') and pr.deleted_at is null
+               and ${notBlocked('$1', 'pr.user_id')}
+             order by pr.created_at desc limit 1)
+           union all
+           (select 'discussion', gd.id, gd.body, u.display_name, gd.created_at
+              from group_discussions gd join users u on u.id = gd.user_id
+             where gd.group_id = g.id and ${notBlocked('$1', 'gd.user_id')}
+             order by gd.created_at desc limit 1)
+         ) both_kinds order by created_at desc limit 1
+       ) latest on true
+       where me.user_id = $1
+       order by latest.created_at desc
+       limit $2`,
+      [userId, limit],
+    );
+    return result.rows;
+  }
+
   async myGroups(userId: string) {
     const result = await this.db.query(
       `select g.*, u.display_name as owner_name,

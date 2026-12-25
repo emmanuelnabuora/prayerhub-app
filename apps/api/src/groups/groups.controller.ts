@@ -18,6 +18,11 @@ export class GroupsController {
     return this.groupsService.myGroups(req.user.userId);
   }
 
+  @Get('activity')
+  activity(@Req() req: any) {
+    return this.groupsService.activity(req.user.userId);
+  }
+
   @Post()
   create(@Req() req: any, @Body() dto: CreateGroupDto) {
     return this.groupsService.create(req.user.userId, dto);

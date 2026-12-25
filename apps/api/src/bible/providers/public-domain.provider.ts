@@ -1,6 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import axios from 'axios';
 import { BibleProvider, BibleBook, BibleChapterRef, BiblePassage } from '../bible-provider.interface';
+import { CANONICAL_BOOKS } from '../books';
+
+const ONLY_CHAPTER_VERSES: Record<string, number> = { OBA: 21, PHM: 25, '2JN': 13, '3JN': 14, JUD: 25 };
 
 // Zero-config default: bible-api.com serves public-domain translations (KJV, WEB,
 // ASV, etc.) with no API key required, which is why this is the safe out-of-the-box
@@ -11,6 +14,7 @@ export class PublicDomainBibleProvider implements BibleProvider {
   readonly translationId = 'kjv';
   readonly translationName = 'King James Version (public domain)';
   private readonly baseUrl = 'https://bible-api.com';
+  private readonly saved = new Map<string, BiblePassage>();
 
   // bible-api.com doesn't expose a book-list endpoint; we ship the 66-book canon
   // statically since it never changes.
@@ -19,16 +23,43 @@ export class PublicDomainBibleProvider implements BibleProvider {
   }
 
   async getChapter(ref: BibleChapterRef): Promise<BiblePassage> {
-    const bookName = CANONICAL_BOOKS.find((b) => b.id === ref.bookId)?.name ?? ref.bookId;
-    const { data } = await axios.get(`${this.baseUrl}/${encodeURIComponent(bookName)}+${ref.chapter}?translation=kjv`);
-    return { reference: data.reference, text: data.text, translation: this.translationId, copyright: 'Public domain' };
+    const book = CANONICAL_BOOKS.find((b) => b.id === ref.bookId);
+    if (!book || !Number.isInteger(ref.chapter) || ref.chapter < 1 || ref.chapter > book.chapters!) {
+      throw new NotFoundException('That chapter does not exist');
+    }
+    // For a book with one chapter, bible-api.com reads "Jude 1" as verse 1.
+    const lastVerse = ONLY_CHAPTER_VERSES[book.id];
+    return this.fetchPassage(`${book.name} ${ref.chapter}${lastVerse ? `:1-${lastVerse}` : ''}`);
   }
 
   async getVerses(bookId: string, chapter: number, verseStart: number, verseEnd?: number): Promise<BiblePassage> {
     const bookName = CANONICAL_BOOKS.find((b) => b.id === bookId)?.name ?? bookId;
     const range = verseEnd && verseEnd !== verseStart ? `${verseStart}-${verseEnd}` : `${verseStart}`;
-    const { data } = await axios.get(`${this.baseUrl}/${encodeURIComponent(bookName)}+${chapter}:${range}?translation=kjv`);
-    return { reference: data.reference, text: data.text, translation: this.translationId, copyright: 'Public domain' };
+    return this.fetchPassage(`${bookName} ${chapter}:${range}`);
+  }
+
+  // The text never changes and bible-api.com limits how often it can be asked, so
+  // each passage is only fetched once while this server is running.
+  private async fetchPassage(reference: string): Promise<BiblePassage> {
+    const saved = this.saved.get(reference);
+    if (saved) return saved;
+    let data: any;
+    try {
+      ({ data } = await axios.get(`${this.baseUrl}/${encodeURIComponent(reference)}`, { params: { translation: 'kjv' }, timeout: 10_000 }));
+    } catch {
+      throw new ServiceUnavailableException('The Bible text is not available right now. Please try again.');
+    }
+    const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
+    const passage: BiblePassage = {
+      reference: data.reference,
+      text: tidy(data.text),
+      translation: this.translationId,
+      copyright: 'Public domain',
+      verses: (data.verses ?? []).map((v: any) => ({ verse: v.verse, text: tidy(v.text) })),
+    };
+    if (this.saved.size > 3000) this.saved.clear();
+    this.saved.set(reference, passage);
+    return passage;
   }
 
   async search(query: string): Promise<BiblePassage[]> {
@@ -39,16 +70,3 @@ export class PublicDomainBibleProvider implements BibleProvider {
     return [];
   }
 }
-
-const CANONICAL_BOOKS: BibleBook[] = [
-  { id: 'GEN', name: 'Genesis', testament: 'OT' }, { id: 'EXO', name: 'Exodus', testament: 'OT' },
-  { id: 'PSA', name: 'Psalms', testament: 'OT' }, { id: 'PRO', name: 'Proverbs', testament: 'OT' },
-  { id: 'ISA', name: 'Isaiah', testament: 'OT' }, { id: 'JER', name: 'Jeremiah', testament: 'OT' },
-  { id: 'JOS', name: 'Joshua', testament: 'OT' },
-  { id: 'MAT', name: 'Matthew', testament: 'NT' }, { id: 'JHN', name: 'John', testament: 'NT' },
-  { id: 'ROM', name: 'Romans', testament: 'NT' }, { id: '1CO', name: '1 Corinthians', testament: 'NT' },
-  { id: '2CO', name: '2 Corinthians', testament: 'NT' }, { id: 'PHP', name: 'Philippians', testament: 'NT' },
-  // Full 66-book list continues the same pattern — trimmed here for brevity; extend
-  // freely, the array is the single source of truth for both listBooks() and the
-  // book-name lookups above.
-];

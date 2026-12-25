@@ -21,6 +21,11 @@ export class PrayersController {
     return this.prayersService.create(req.user.userId, dto);
   }
 
+  @Get('needing-prayer')
+  needingPrayer(@Req() req: any) {
+    return this.prayersService.needingPrayer(req.user.userId);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string, @Req() req: any) {
     return this.prayersService.findOne(id, req.user.userId);

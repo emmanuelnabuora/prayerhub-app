@@ -7,6 +7,7 @@ export interface BibleBook {
   id: string;
   name: string;
   testament: 'OT' | 'NT';
+  chapters?: number;
 }
 
 export interface BibleChapterRef {
@@ -19,6 +20,7 @@ export interface BiblePassage {
   text: string;
   translation: string;
   copyright?: string;
+  verses?: { verse: number; text: string }[];
 }
 
 export interface BibleProvider {
