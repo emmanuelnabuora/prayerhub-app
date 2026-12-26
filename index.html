@@ -174,7 +174,7 @@
     @media(max-width:345px){.nav .gold svg{display:none}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
   </style>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://prayerhub.io/#org", "name": "PrayerHub", "alternateName": "PrayerHubApp", "url": "https://prayerhub.io/", "logo": "https://prayerhub.io/assets/logo.png", "email": "gigapptechnologies@gmail.com", "sameAs": ["https://www.instagram.com/prayerhubapp", "https://www.facebook.com/theprayerhub"]}, {"@type": "WebSite", "@id": "https://prayerhub.io/#site", "name": "PrayerHub", "alternateName": ["PrayerHubApp", "prayerhub.io"], "url": "https://prayerhub.io/", "publisher": {"@id": "https://prayerhub.io/#org"}, "inLanguage": "en"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://prayerhub.io/#org", "name": "PrayerHub", "alternateName": "PrayerHubApp", "url": "https://prayerhub.io/", "logo": "https://prayerhub.io/assets/logo.png", "email": "contact@prayerhub.io", "sameAs": ["https://www.instagram.com/prayerhubapp", "https://www.facebook.com/theprayerhub"]}, {"@type": "WebSite", "@id": "https://prayerhub.io/#site", "name": "PrayerHub", "alternateName": ["PrayerHubApp", "prayerhub.io"], "url": "https://prayerhub.io/", "publisher": {"@id": "https://prayerhub.io/#org"}, "inLanguage": "en"}]}</script>
 </head>
 <body>
   <a class="skip" href="#top">Skip to main content</a>
@@ -317,7 +317,7 @@
       e.preventDefault();
       if(send.disabled)return;
       send.disabled=true;send.textContent='Sending…';say('');
-      const failed='We couldn’t send your message. Please try again, or email gigapptechnologies@gmail.com.';
+      const failed='We couldn’t send your message. Please try again, or email contact@prayerhub.io.';
       try{
         const r=await fetch(form.action,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
         if(r.ok){form.reset();say('Thank you. Your message has been sent, and we’ll reply by email.')}
