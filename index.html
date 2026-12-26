@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#12233b" />
-  <meta name="description" content="Share prayer requests, pray with others in live audio rooms, and join prayer groups. PrayerHub is a Christian prayer app coming soon to Google Play." />
+  <meta name="description" content="Share prayer requests, pray with others in live audio rooms, and join prayer groups. PrayerHub is a Christian prayer app for Android, on Google Play." />
   <title>PrayerHub: Christian Prayer App and Community</title>
   <link rel="canonical" href="https://prayerhub.io/" />
   <meta property="og:title" content="PrayerHub: Christian Prayer App and Community" />
   <meta property="og:site_name" content="PrayerHub" />
-  <meta property="og:description" content="Share prayer requests, pray with others in live audio rooms, and join prayer groups. PrayerHub is a Christian prayer app coming soon to Google Play." />
+  <meta property="og:description" content="Share prayer requests, pray with others in live audio rooms, and join prayer groups. PrayerHub is a Christian prayer app for Android, on Google Play." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://prayerhub.io/" />
   <meta property="og:image" content="https://prayerhub.io/assets/share.png" />
@@ -126,14 +126,6 @@
     footer nav a{display:flex;align-items:center;min-height:44px}
     footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5px}
     footer p{grid-column:1/-1;font-size:14px}
-    dialog{border:0;border-radius:24px;padding:40px;width:min(460px,calc(100% - 32px));color:var(--ink);box-shadow:0 24px 80px #0d1a3566}
-    dialog::backdrop{background:#0b1931cc}
-    dialog h2{font-size:34px;padding-right:34px}
-    dialog p{color:var(--muted);margin:14px 0 24px}
-    dialog .btn{width:100%}
-    dialog .btn+.btn{margin-top:10px}
-    dialog .addr{margin:18px 0 0;font-size:15px;text-align:center;overflow-wrap:anywhere}
-    .x{position:absolute;right:16px;top:16px;width:44px;height:44px;border:0;border-radius:50%;background:#f0f0ec;font-size:22px;line-height:1}
     @media(max-width:960px){
       .menu{display:grid}
       .links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--cream);flex-direction:column;padding:12px 24px 20px;border-bottom:1px solid var(--line)}
@@ -143,7 +135,7 @@
       .split,.faq .wrap{gap:44px}
     }
     @media(max-width:760px){
-      .nav .notify{display:none}
+      .nav .get{display:none}
       body{font-size:16px}
       .wrap{width:calc(100% - 40px)}
       .hero .wrap,.split,.faq .wrap{grid-template-columns:1fr}
@@ -159,7 +151,6 @@
       .give .wrap{display:block}.give .act{margin-top:28px;max-width:none}.give .btn{width:100%}
       .join{padding:80px 0}
       footer .wrap{grid-template-columns:1fr}footer nav{justify-content:flex-start}
-      dialog{padding:32px 24px 28px}
     }
     @media(max-width:400px){.logo{font-size:19px;gap:8px}.nav .btn{padding:0 15px;font-size:14px}}
     @media(max-width:345px){.nav .gold svg{display:none}}
@@ -189,7 +180,7 @@
       <a href="/" class="logo" aria-label="PrayerHub home"><img class="mark" src="/assets/mark.webp" width="40" height="40" alt="">PrayerHub</a>
       <nav class="links" id="links" aria-label="Main"><a href="#live">Live rooms</a><a href="#features">Features</a><a href="#safety">Safety</a><a href="#faq">Questions</a></nav>
       <a class="btn gold" href="#support"><svg aria-hidden="true"><use href="#i-heart"/></svg>Support</a>
-      <button type="button" class="btn notify">Tell me at launch</button>
+      <a class="btn get" href="https://play.google.com/store/apps/details?id=com.prayerhubapp.mobile">Get the app</a>
       <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="links" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </header>
@@ -197,10 +188,10 @@
     <section class="hero">
       <div class="wrap">
         <div class="copy">
-          <p class="soon">Coming soon to Google Play</p>
+          <p class="soon">Now on Google Play</p>
           <h1>Make space for <em>what matters.</em></h1>
           <p class="lead">PrayerHub is a Christian prayer app. Share prayer requests, pray together in live audio rooms, and read the Bible with people who care.</p>
-          <div class="row"><button type="button" class="btn notify">Tell me when it launches <svg aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="btn alt" href="#live">See how it works</a></div>
+          <div class="row"><a class="btn" href="https://play.google.com/store/apps/details?id=com.prayerhubapp.mobile">Get it on Google Play <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn alt" href="#live">See how it works</a></div>
         </div>
         <div class="phone"><img src="/assets/app-home.webp" width="640" height="1313" alt="PrayerHub home screen with a daily scripture and two live prayer rooms" fetchpriority="high"></div>
       </div>
@@ -257,7 +248,7 @@
       <div class="wrap">
         <h2>Common <em>questions.</em></h2>
         <div>
-          <details open><summary><h3>When can I download the app?</h3></summary><p>PrayerHub is coming to Android first, through Google Play. <a href="mailto:gigapptechnologies@gmail.com?subject=Tell%20me%20when%20PrayerHub%20launches">Email us</a> and we’ll write back when it’s ready.</p></details>
+          <details open><summary><h3>Where can I download the app?</h3></summary><p>PrayerHub is on Android phones for now. You can <a href="https://play.google.com/store/apps/details?id=com.prayerhubapp.mobile">get it on Google Play</a>.</p></details>
           <details><summary><h3>What is PrayerHub?</h3></summary><p>PrayerHub is a Christian prayer app and community. You can share prayer requests, pray for other people, join live audio prayer rooms, and read the Bible in one place.</p></details>
           <details><summary><h3>Do my prayer requests have to be public?</h3></summary><p>No. You can share a request with everyone, only with your followers, or keep it private.</p></details>
           <details><summary><h3>Do I have to speak in a live room?</h3></summary><p>No. You join as a listener, and you can stay one. To pray out loud, raise your hand and the host can invite you to speak.</p></details>
@@ -269,7 +260,7 @@
       <div class="wrap">
         <h2>There’s a place for you <em>at PrayerHub.</em></h2>
         <p class="lead">Whatever you’re praying for, you don’t have to pray alone.</p>
-        <button type="button" class="btn inv notify">Tell me when it launches <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <a class="btn inv" href="https://play.google.com/store/apps/details?id=com.prayerhubapp.mobile">Get it on Google Play <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
     </section>
   </main>
@@ -280,22 +271,9 @@
       <p>© 2026 PrayerHub. App screens show sample content.</p>
     </div>
   </footer>
-  <dialog id="notify" aria-labelledby="notify-title">
-    <button type="button" class="x" aria-label="Close">×</button>
-    <h2 id="notify-title">We’ll tell you when it’s ready.</h2>
-    <p>Send us a short email and we’ll write back when PrayerHub is on Google Play.</p>
-    <a class="btn" href="mailto:gigapptechnologies@gmail.com?subject=Tell%20me%20when%20PrayerHub%20launches">Open my email <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-    <button type="button" class="btn alt" id="copy">Copy our email address</button>
-    <p class="addr" id="addr">gigapptechnologies@gmail.com</p>
-  </dialog>
   <script>
-    const d=document.getElementById('notify'),m=document.getElementById('menu'),l=document.getElementById('links'),c=document.getElementById('copy');
+    const m=document.getElementById('menu'),l=document.getElementById('links');
     const menu=o=>{l.classList.toggle('open',o);m.setAttribute('aria-expanded',String(o))};
-    document.querySelectorAll('.notify').forEach(b=>b.addEventListener('click',()=>{menu(false);d.showModal()}));
-    d.querySelector('.x').addEventListener('click',()=>d.close());
-    d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
-    d.addEventListener('close',()=>{c.textContent='Copy our email address'});
-    c.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('gigapptechnologies@gmail.com');c.textContent='Copied'}catch{getSelection().selectAllChildren(document.getElementById('addr'));c.textContent='Selected below, now copy it'}});
     m.addEventListener('click',()=>menu(!l.classList.contains('open')));
     l.addEventListener('click',()=>menu(false));
     document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
