@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["K8682K54SJ.com.prayerhubapp.mobile"],
+        "components": [{ "/": "/join/*" }, { "/": "/join" }]
+      }
+    ]
+  }
+}
