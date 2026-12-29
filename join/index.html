@@ -58,7 +58,8 @@
     var code = group[1].toUpperCase();
     document.getElementById('title').textContent = "You're invited to a group on PrayerHub";
     document.getElementById('code').textContent = code;
-    document.getElementById('open').href = 'prayerhubapp://join/?code=' + code;
+    var from = /[?&]from=([0-9a-f]{8})(?![0-9a-z])/i.exec(location.search);
+    document.getElementById('open').href = 'prayerhubapp://join/?code=' + code + (from ? '&from=' + from[1] : '');
   } else {
     document.getElementById('title').textContent = "You're invited to a live prayer room";
     document.getElementById('last').textContent = 'Come back and tap this invite again while the room is live.';
