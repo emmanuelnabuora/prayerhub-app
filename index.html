@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#12233b" />
-  <meta name="description" content="Share prayer requests, pray with others in live audio rooms, and join prayer groups. PrayerHub is a Christian prayer app for Android, on Google Play." />
+  <meta name="description" content="Share prayer requests, pray with others in live audio rooms, and join prayer groups. PrayerHub is a free Christian prayer app for iPhone and Android." />
   <title>PrayerHub: Christian Prayer App and Community</title>
+  <meta name="apple-itunes-app" content="app-id=6852974756" />
   <link rel="canonical" href="https://prayerhub.io/" />
   <meta property="og:title" content="PrayerHub: Christian Prayer App and Community" />
   <meta property="og:site_name" content="PrayerHub" />
-  <meta property="og:description" content="Share prayer requests, pray with others in live audio rooms, and join prayer groups. PrayerHub is a Christian prayer app for Android, on Google Play." />
+  <meta property="og:description" content="Share prayer requests, pray with others in live audio rooms, and join prayer groups. PrayerHub is a free Christian prayer app for iPhone and Android." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://prayerhub.io/" />
   <meta property="og:image" content="https://prayerhub.io/assets/share.png" />
@@ -19,7 +20,9 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/assets/favicon.png" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <script>if(/iPhone|iPad|iPod/.test(navigator.userAgent))document.documentElement.className="ios";else if(/Android/.test(navigator.userAgent))document.documentElement.className="android"</script>
   <style>
+    .ios .gp,.android .ap{display:none!important}
     @font-face {font-family:Manrope;src:url(/assets/manrope-latin-wght-normal.woff2) format('woff2');font-weight:200 800;font-display:swap}
     @font-face {font-family:Newsreader;src:url(/assets/newsreader-latin-opsz-normal.woff2) format('woff2');font-weight:200 800;font-display:swap}
     @font-face {font-family:Newsreader;src:url(/assets/newsreader-latin-opsz-italic.woff2) format('woff2');font-weight:200 800;font-style:italic;font-display:swap}
@@ -68,7 +71,11 @@
     .soon{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--gold);margin-bottom:22px}
     .soon:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--gold)}
     .hero .lead{max-width:31em;margin:26px 0 34px}
-    .row{display:flex;flex-wrap:wrap;gap:12px}
+    .row{display:flex;flex-wrap:wrap;gap:16px}
+    .join .row{justify-content:center}
+    .store{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:12px;background:#071827;color:#fff;font-weight:700;text-decoration:none}.store:hover{background:#12304a}.join .store{background:#fff;color:#071827}.join .store:hover{background:#f3e7cf}.join .store:focus-visible{outline-color:#fff}
+    .marks{font-size:12.5px;line-height:1.6;margin-top:22px;opacity:.75;max-width:none}
+    .how{margin-top:14px}.how a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--navy);text-decoration:underline;text-underline-offset:6px}
     .phone{width:300px;border:8px solid #1b293d;border-radius:40px;overflow:hidden;background:#fbfaf7;padding-bottom:14px;box-shadow:0 30px 70px #14243f33;margin-inline:auto}
     .phone img{width:100%;height:auto}
     .hero .phone{width:min(330px,84vw);border-bottom:0;border-radius:44px 44px 0 0;height:510px;padding:0;align-self:end}
@@ -174,7 +181,7 @@
     @media(max-width:345px){.nav .gold svg{display:none}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
   </style>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://prayerhub.io/#org", "name": "PrayerHub", "alternateName": "PrayerHubApp", "url": "https://prayerhub.io/", "logo": "https://prayerhub.io/assets/logo.png", "email": "contact@prayerhub.io", "sameAs": ["https://www.instagram.com/prayerhubapp", "https://www.facebook.com/theprayerhub"]}, {"@type": "WebSite", "@id": "https://prayerhub.io/#site", "name": "PrayerHub", "alternateName": ["PrayerHubApp", "prayerhub.io"], "url": "https://prayerhub.io/", "publisher": {"@id": "https://prayerhub.io/#org"}, "inLanguage": "en"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://prayerhub.io/#org", "name": "PrayerHub", "alternateName": "PrayerHubApp", "url": "https://prayerhub.io/", "logo": "https://prayerhub.io/assets/logo.png", "email": "contact@prayerhub.io", "sameAs": ["https://www.instagram.com/prayerhubapp", "https://www.facebook.com/theprayerhub", "https://www.youtube.com/@prayerhubapp", "https://apps.apple.com/app/id6852974756", "https://play.google.com/store/apps/details?id=com.prayerhubapp.mobile"]}, {"@type": "WebSite", "@id": "https://prayerhub.io/#site", "name": "PrayerHub", "alternateName": ["PrayerHubApp", "prayerhub.io"], "url": "https://prayerhub.io/", "publisher": {"@id": "https://prayerhub.io/#org"}, "inLanguage": "en"}]}</script>
   <script src="/assets/analytics.js" defer></script>
 </head>
 <body>
@@ -199,7 +206,7 @@
       <a href="/" class="logo" aria-label="PrayerHub home"><img class="mark" src="/assets/mark.webp" width="40" height="40" alt="">PrayerHub</a>
       <nav class="links" id="links" aria-label="Main"><a href="#live">Live rooms</a><a href="#features">Features</a><a href="#safety">Safety</a><a href="#faq">Questions</a><a href="#contact">Contact</a></nav>
       <a class="btn gold" href="#support"><svg aria-hidden="true"><use href="#i-heart"/></svg>Support</a>
-      <a class="btn get" href="https://play.google.com/store/apps/details?id=com.prayerhubapp.mobile">Get the app</a>
+      <a class="btn get" href="#get">Get the app</a>
       <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="links" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </header>
@@ -207,10 +214,11 @@
     <section class="hero">
       <div class="wrap">
         <div class="copy">
-          <p class="soon">Now on Google Play</p>
+          <p class="soon">Now on iPhone and Android</p>
           <h1>Make space for <em>what matters.</em></h1>
           <p class="lead">PrayerHub is a Christian prayer app. Share prayer requests, pray together in live audio rooms, and read the Bible with people who care.</p>
-          <div class="row"><a class="btn" href="https://play.google.com/store/apps/details?id=com.prayerhubapp.mobile">Get it on Google Play <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn alt" href="#live">See how it works</a></div>
+          <div class="row"><a class="store ap" href="https://apps.apple.com/app/id6852974756"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>Get it for iPhone</span></a><a class="store gp" href="https://play.google.com/store/apps/details?id=com.prayerhubapp.mobile"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>Get it for Android</span></a></div>
+          <p class="how"><a href="#live">See how it works</a></p>
         </div>
         <div class="phone"><img src="/assets/app-home.webp" width="640" height="1313" alt="PrayerHub home screen with a daily scripture and two live prayer rooms" fetchpriority="high"></div>
       </div>
@@ -267,7 +275,7 @@
       <div class="wrap">
         <h2>Common <em>questions.</em></h2>
         <div>
-          <details open><summary><h3>Where can I download the app?</h3></summary><p>PrayerHub is on Android phones for now. You can <a href="https://play.google.com/store/apps/details?id=com.prayerhubapp.mobile">get it on Google Play</a>.</p></details>
+          <details open><summary><h3>Where can I download the app?</h3></summary><p>PrayerHub is free on iPhone and Android. Get it on the <a href="https://apps.apple.com/app/id6852974756">App Store</a> or on <a href="https://play.google.com/store/apps/details?id=com.prayerhubapp.mobile">Google Play</a>. The iPhone app isn’t available in the European Union or mainland China yet.</p></details>
           <details><summary><h3>What is PrayerHub?</h3></summary><p>PrayerHub is a Christian prayer app and community. You can share prayer requests, pray for other people, join live audio prayer rooms, and read the Bible in one place.</p></details>
           <details><summary><h3>Do my prayer requests have to be public?</h3></summary><p>No. You can share a request with everyone, only with your followers, or keep it private.</p></details>
           <details><summary><h3>Do I have to speak in a live room?</h3></summary><p>No. You join as a listener, and you can stay one. To pray out loud, raise your hand and the host can invite you to speak.</p></details>
@@ -291,20 +299,21 @@
         </form>
       </div>
     </section>
-    <section class="join">
+    <section class="join" id="get">
       <div class="wrap">
         <h2>There’s a place for you <em>at PrayerHub.</em></h2>
         <p class="lead">Whatever you’re praying for, you don’t have to pray alone.</p>
-        <a class="btn inv" href="https://play.google.com/store/apps/details?id=com.prayerhubapp.mobile">Get it on Google Play <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <div class="row"><a class="store ap" href="https://apps.apple.com/app/id6852974756"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>Get it for iPhone</span></a><a class="store gp" href="https://play.google.com/store/apps/details?id=com.prayerhubapp.mobile"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>Get it for Android</span></a></div>
       </div>
     </section>
   </main>
   <footer>
     <div class="wrap">
       <a href="/" class="logo" aria-label="PrayerHub home"><img class="mark" src="/assets/mark.webp" width="40" height="40" alt="">PrayerHub</a>
-      <nav aria-label="Footer"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/child-safety.html">Child safety</a><a href="/delete-account.html">Delete account</a><a href="https://www.instagram.com/prayerhubapp">Instagram</a><a href="https://www.facebook.com/theprayerhub">Facebook</a><a href="#contact">Contact</a></nav>
+      <nav aria-label="Footer"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/child-safety.html">Child safety</a><a href="/delete-account.html">Delete account</a><a href="https://www.instagram.com/prayerhubapp">Instagram</a><a href="https://www.facebook.com/theprayerhub">Facebook</a><a href="https://www.youtube.com/@prayerhubapp">YouTube</a><a href="#contact">Contact</a></nav>
       <p>© 2026 PrayerHub. App screens show sample content.</p>
     </div>
+    <div class="wrap"><p class="marks">Apple, the Apple logo and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.</p></div>
   </footer>
   <script>
     const m=document.getElementById('menu'),l=document.getElementById('links');
