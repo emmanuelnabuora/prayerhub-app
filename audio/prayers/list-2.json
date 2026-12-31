@@ -1,0 +1,255 @@
+{
+ "version": 1,
+ "prayers": {
+  "before-the-day-begins": {
+   "file": "before-the-day-begins-5e6016.mp3",
+   "seconds": 34,
+   "by": "Read by a computer voice"
+  },
+  "for-new-mercy": {
+   "file": "for-new-mercy-f6aa3e.mp3",
+   "seconds": 35,
+   "by": "Read by a computer voice"
+  },
+  "for-a-glad-heart": {
+   "file": "for-a-glad-heart-5fc41d.mp3",
+   "seconds": 33,
+   "by": "Read by a computer voice"
+  },
+  "for-strength-when-i-am-tired": {
+   "file": "for-strength-when-i-am-tired-b7457f.mp3",
+   "seconds": 35,
+   "by": "Read by a computer voice"
+  },
+  "for-protection-today": {
+   "file": "for-protection-today-4dd995.mp3",
+   "seconds": 35,
+   "by": "Read by a computer voice"
+  },
+  "before-i-sleep": {
+   "file": "before-i-sleep-863665.mp3",
+   "seconds": 105,
+   "by": "Read by a computer voice"
+  },
+  "looking-back-on-today": {
+   "file": "looking-back-on-today-d1e745.mp3",
+   "seconds": 100,
+   "by": "Read by a computer voice"
+  },
+  "a-childs-bedtime-prayer": {
+   "file": "a-childs-bedtime-prayer-d556a1.mp3",
+   "seconds": 94,
+   "by": "Read by a computer voice"
+  },
+  "when-i-cannot-sleep": {
+   "file": "when-i-cannot-sleep-9bf729.mp3",
+   "seconds": 107,
+   "by": "Read by a computer voice"
+  },
+  "when-i-am-worn-out": {
+   "file": "when-i-am-worn-out-e68224.mp3",
+   "seconds": 102,
+   "by": "Read by a computer voice"
+  },
+  "when-i-am-afraid": {
+   "file": "when-i-am-afraid-5ba708.mp3",
+   "seconds": 34,
+   "by": "Read by a computer voice"
+  },
+  "when-my-heart-is-troubled": {
+   "file": "when-my-heart-is-troubled-5f5051.mp3",
+   "seconds": 36,
+   "by": "Read by a computer voice"
+  },
+  "when-panic-comes": {
+   "file": "when-panic-comes-3200d2.mp3",
+   "seconds": 30,
+   "by": "Read by a computer voice"
+  },
+  "waiting-for-news": {
+   "file": "waiting-for-news-1ef24f.mp3",
+   "seconds": 34,
+   "by": "Read by a computer voice"
+  },
+  "when-the-future-worries-me": {
+   "file": "when-the-future-worries-me-facc56.mp3",
+   "seconds": 33,
+   "by": "Read by a computer voice"
+  },
+  "when-i-am-ill": {
+   "file": "when-i-am-ill-515a36.mp3",
+   "seconds": 38,
+   "by": "Read by a computer voice"
+  },
+  "for-someone-who-is-sick": {
+   "file": "for-someone-who-is-sick-99fa8c.mp3",
+   "seconds": 35,
+   "by": "Read by a computer voice"
+  },
+  "before-surgery-or-treatment": {
+   "file": "before-surgery-or-treatment-4ed346.mp3",
+   "seconds": 37,
+   "by": "Read by a computer voice"
+  },
+  "for-a-long-illness": {
+   "file": "for-a-long-illness-5a5fb4.mp3",
+   "seconds": 37,
+   "by": "Read by a computer voice"
+  },
+  "for-those-who-care-for-others": {
+   "file": "for-those-who-care-for-others-8890b1.mp3",
+   "seconds": 37,
+   "by": "Read by a computer voice"
+  },
+  "a-blessing-for-our-home": {
+   "file": "a-blessing-for-our-home-97e813.mp3",
+   "seconds": 34,
+   "by": "Read by a computer voice"
+  },
+  "for-my-children": {
+   "file": "for-my-children-fe79ed.mp3",
+   "seconds": 37,
+   "by": "Read by a computer voice"
+  },
+  "for-my-parents": {
+   "file": "for-my-parents-df5379.mp3",
+   "seconds": 35,
+   "by": "Read by a computer voice"
+  },
+  "when-my-family-is-divided": {
+   "file": "when-my-family-is-divided-11845d.mp3",
+   "seconds": 37,
+   "by": "Read by a computer voice"
+  },
+  "for-a-loved-one-far-from-god": {
+   "file": "for-a-loved-one-far-from-god-2ba977.mp3",
+   "seconds": 36,
+   "by": "Read by a computer voice"
+  },
+  "for-my-marriage": {
+   "file": "for-my-marriage-f1faeb.mp3",
+   "seconds": 35,
+   "by": "Read by a computer voice"
+  },
+  "to-forgive-someone": {
+   "file": "to-forgive-someone-952f55.mp3",
+   "seconds": 35,
+   "by": "Read by a computer voice"
+  },
+  "while-i-wait": {
+   "file": "while-i-wait-2df1bc.mp3",
+   "seconds": 36,
+   "by": "Read by a computer voice"
+  },
+  "for-a-friend": {
+   "file": "for-a-friend-341b60.mp3",
+   "seconds": 36,
+   "by": "Read by a computer voice"
+  },
+  "for-a-broken-heart": {
+   "file": "for-a-broken-heart-dbc8f2.mp3",
+   "seconds": 37,
+   "by": "Read by a computer voice"
+  },
+  "before-work": {
+   "file": "before-work-bce9ec.mp3",
+   "seconds": 36,
+   "by": "Read by a computer voice"
+  },
+  "looking-for-work": {
+   "file": "looking-for-work-1fb283.mp3",
+   "seconds": 37,
+   "by": "Read by a computer voice"
+  },
+  "when-money-is-short": {
+   "file": "when-money-is-short-261246.mp3",
+   "seconds": 36,
+   "by": "Read by a computer voice"
+  },
+  "when-i-want-to-give-up": {
+   "file": "when-i-want-to-give-up-8c6d27.mp3",
+   "seconds": 37,
+   "by": "Read by a computer voice"
+  },
+  "to-be-generous": {
+   "file": "to-be-generous-4e4ed5.mp3",
+   "seconds": 36,
+   "by": "Read by a computer voice"
+  },
+  "before-an-exam": {
+   "file": "before-an-exam-49a766.mp3",
+   "seconds": 36,
+   "by": "Read by a computer voice"
+  },
+  "for-students": {
+   "file": "for-students-e3ea85.mp3",
+   "seconds": 35,
+   "by": "Read by a computer voice"
+  },
+  "before-a-big-decision": {
+   "file": "before-a-big-decision-da86a8.mp3",
+   "seconds": 37,
+   "by": "Read by a computer voice"
+  },
+  "when-my-plans-fall-apart": {
+   "file": "when-my-plans-fall-apart-c41836.mp3",
+   "seconds": 35,
+   "by": "Read by a computer voice"
+  },
+  "for-a-new-beginning": {
+   "file": "for-a-new-beginning-ec9db6.mp3",
+   "seconds": 36,
+   "by": "Read by a computer voice"
+  },
+  "when-someone-has-died": {
+   "file": "when-someone-has-died-f9bece.mp3",
+   "seconds": 38,
+   "by": "Read by a computer voice"
+  },
+  "when-i-feel-alone": {
+   "file": "when-i-feel-alone-8e4dbd.mp3",
+   "seconds": 35,
+   "by": "Read by a computer voice"
+  },
+  "when-i-feel-low": {
+   "file": "when-i-feel-low-8f1a25.mp3",
+   "seconds": 35,
+   "by": "Read by a computer voice"
+  },
+  "when-i-am-tempted": {
+   "file": "when-i-am-tempted-3b7ec6.mp3",
+   "seconds": 36,
+   "by": "Read by a computer voice"
+  },
+  "when-god-seems-silent": {
+   "file": "when-god-seems-silent-112687.mp3",
+   "seconds": 36,
+   "by": "Read by a computer voice"
+  },
+  "to-say-thank-you": {
+   "file": "to-say-thank-you-ecfcca.mp3",
+   "seconds": 35,
+   "by": "Read by a computer voice"
+  },
+  "for-an-answered-prayer": {
+   "file": "for-an-answered-prayer-7ba6e3.mp3",
+   "seconds": 33,
+   "by": "Read by a computer voice"
+  },
+  "for-a-clean-heart": {
+   "file": "for-a-clean-heart-a5fbc5.mp3",
+   "seconds": 36,
+   "by": "Read by a computer voice"
+  },
+  "to-follow-jesus": {
+   "file": "to-follow-jesus-857770.mp3",
+   "seconds": 38,
+   "by": "Read by a computer voice"
+  },
+  "for-the-church-and-the-world": {
+   "file": "for-the-church-and-the-world-60396c.mp3",
+   "seconds": 37,
+   "by": "Read by a computer voice"
+  }
+ }
+}
