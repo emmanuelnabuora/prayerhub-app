@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>You're invited to pray together on PrayerHub</title>
-<meta name="description" content="Someone invited you to pray with them on PrayerHub, a Christian prayer app for Android.">
+<meta name="description" content="Someone invited you to pray with them on PrayerHub, a free Christian prayer app for iPhone and Android.">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="You're invited to pray together on PrayerHub">
 <meta property="og:description" content="Open this link to join them on PrayerHub.">
@@ -19,6 +19,7 @@
 .join [hidden]{display:none}
 .join .btn:not([hidden]){display:block;text-align:center;margin-top:1.25rem;color:var(--deep)}
 .join a.btn.quiet{background:none;border:1.5px solid var(--gold)}
+.stores{display:flex;flex-wrap:wrap;gap:16px;margin-top:1.5rem}.store{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:12px;background:#071827;color:#fff!important;font-weight:700;text-decoration:none}.store[hidden]{display:none}
 .join h2{font-size:1.25rem;margin-top:2.25rem}
 .join p{margin-top:.9rem}
 .join ol{margin-top:.75rem;padding-left:1.25rem}.join li{margin-top:.5rem}
@@ -33,14 +34,13 @@
 <p>PrayerHub is a place to share prayer requests and pray together.</p>
 <a class="btn" id="open" href="#">Open in PrayerHub</a>
 <h2>Don't have the app yet?</h2>
-<p id="iphone" hidden>PrayerHub is only on Android phones for now.</p>
-<ol id="steps">
-<li>Get PrayerHub on your Android phone.</li>
+<ol>
+<li>Get PrayerHub on your phone. It’s free.</li>
 <li>Create your account.</li>
 <li id="last">Come back and tap this invite again. Or, in the app, open Community, tap "Have an invite link?" and enter this code:</li>
 </ol>
 <p class="code" id="code"></p>
-<a class="btn quiet" id="store" href="https://play.google.com/store/apps/details?id=com.prayerhubapp.mobile">Get PrayerHub on Google Play</a>
+<div class="stores"><a class="store" id="apple" href="https://apps.apple.com/app/id6852974756"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>Get it for iPhone</span></a><a class="store gp" id="google" href="https://play.google.com/store/apps/details?id=com.prayerhubapp.mobile"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>Get it for Android</span></a></div>
 </div>
 <div id="missing">
 <p>This invite link looks incomplete. Please ask the person who sent it to share it again.</p>
@@ -66,13 +66,9 @@
     document.getElementById('code').hidden = true;
     document.getElementById('open').href = 'prayerhubapp://join/?room=' + room[1].toLowerCase();
   }
-  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
-    document.getElementById('iphone').hidden = false;
-    document.getElementById('steps').hidden = true;
-    document.getElementById('open').hidden = true;
-    document.getElementById('store').hidden = true;
-    document.getElementById('code').hidden = true;
-  }
+  // Each phone sees only its own store. Computers see both.
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) document.getElementById('google').hidden = true;
+  else if (/Android/.test(navigator.userAgent)) document.getElementById('apple').hidden = true;
 })();
 </script>
 <footer><div class="wrap">
